@@ -137,6 +137,18 @@ interest_in_joint_research_groups = TermsFacet(
                 value_labels=yes_no_value_labels
             )
 
+coil_participation = TermsFacet(
+                field='user_profile.profile.coil_participation',
+                label=_('COIL participation'),
+                value_labels=yes_no_value_labels
+            )
+
+research_with_us = TermsFacet(
+                field='user_profile.profile.research_with_us',
+                label=_('Research with US'),
+                value_labels=yes_no_value_labels
+            )
+
 eu_project_evaluator = TermsFacet(
                 field='user_profile.profile.eu_project_evaluator',
                 label=_('Evaluator of EU projects?'),

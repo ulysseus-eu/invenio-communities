@@ -249,6 +249,12 @@
               "interest_in_joint_research_groups": {
                 "type": "boolean"
               },
+              "coil_participation": {
+                "type": "boolean"
+              },
+              "research_with_us": {
+                "type": "boolean"
+              },
               "knowledge_transfer": {
                 "type": "boolean"
               },

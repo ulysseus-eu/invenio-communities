@@ -163,6 +163,18 @@ COMMUNITIES_FACETS = {
         "ui": {
             "field": "interest_in_joint_research_groups",
         }
+    },
+    "coil_participation": {
+        "facet": facets.coil_participation,
+        "ui": {
+            "field": "coil_participation",
+        }
+    },
+    "research_with_us": {
+        "facet": facets.research_with_us,
+        "ui": {
+            "field": "research_with_us",
+        }
     }
 }
 """Available facets defined for this module."""
@@ -254,7 +266,9 @@ COMMUNITIES_SEARCH = {
         "eu_project_evaluator",
         "knowledge_transfer",
         "knowledge_transfer_experience",
-        "interest_in_joint_research_groups"
+        "interest_in_joint_research_groups",
+        "coil_participation",
+        "research_with_us"
     ],
     "sort": ["bestmatch", "newest", "oldest"],
 }
@@ -276,7 +290,9 @@ COMMUNITIES_PERSONS_SEARCH = {
         "eu_project_evaluator",
         "knowledge_transfer",
         "knowledge_transfer_experience",
-        "interest_in_joint_research_groups"
+        "interest_in_joint_research_groups",
+        "coil_participation",
+        "research_with_us"
     ],
     "sort": ["bestmatch", "newest", "oldest"],
 }
