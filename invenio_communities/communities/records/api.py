@@ -34,7 +34,7 @@ from .systemfields.deletion_status import CommunityDeletionStatusField
 from .systemfields.parent_community import ParentCommunityField
 from .systemfields.pidslug import PIDSlugField
 from .systemfields.tombstone import TombstoneField
-
+from .systemfields.user_profile import UserProfileField
 
 class CommunityFile(FileRecord):
     """Community file API."""
@@ -130,6 +130,8 @@ class Community(Record):
         ),
         custom=CustomFieldsRelation("COMMUNITIES_CUSTOM_FIELDS"),
     )
+
+    user_profile = UserProfileField()
 
     is_verified = IsVerifiedField("is_verified", use_cache=True, index=True)
 

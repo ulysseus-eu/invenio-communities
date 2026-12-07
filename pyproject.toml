@@ -41,6 +41,9 @@ identity-cache = "invenio_communities.cli:identity_cache"
 [project.entry-points."invenio_administration.views"]
 invenio_communities_details = "invenio_communities.administration.communities:CommunityDetailView"
 invenio_communities_list = "invenio_communities.administration.communities:CommunityListView"
+invenio_communities_show_specific_types = "invenio_communities.administration.communities:ShowSpecificTypesView"
+invenio_organizations_details = "invenio_communities.administration.communities:OrganizationDetailView"
+invenio_persons_details = "invenio_communities.administration.communities:PersonDetailView"
 
 [project.entry-points."invenio_assets.webpack"]
 invenio_communities = "invenio_communities.webpack:communities"

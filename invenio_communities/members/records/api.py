@@ -182,6 +182,11 @@ class MemberMixin:
         request_id = db.session.scalars(stmt).one_or_none()
         return request_id
 
+    @classmethod
+    def get_members_for_role(cls, community_id, role=None):
+        """Get members of a community."""
+        return cls.model_cls.get_members(community_id, role=role)
+
 
 class Member(Record, MemberMixin):
     """A member/invitation/request membership record.

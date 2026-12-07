@@ -212,6 +212,7 @@ class MemberService(RecordService):
         )
 
         # Add/invite members via the factory function.
+        request_list = []
         for m in members:
             # TODO: Add support for inviting an email
             if m["type"] == "email":
@@ -223,7 +224,7 @@ class MemberService(RecordService):
                     "group_notification_enabled"
                 )
 
-            factory(
+            it_request = factory(
                 identity,
                 community,
                 role,
@@ -233,6 +234,8 @@ class MemberService(RecordService):
                 uow,
                 **extra,
             )
+            if it_request is not None:
+                request_list.append(it_request.to_dict())
             # Run components
             self.run_components(
                 action,
@@ -243,7 +246,7 @@ class MemberService(RecordService):
                 uow=uow,
             )
 
-        return True
+        return request_list
 
     def _add_factory(
         self,
@@ -710,7 +713,11 @@ class MemberService(RecordService):
         uow,
         **kwargs,
     ):
-        """Invite a member to the community."""
+        """Invite a member to the community.
+
+        Returns the invitation request, or None.
+        """
+        request_item = None
         if member["type"] == "group":
             # Groups cannot be invited, because groups have no one who can
             # accept an invitation.
@@ -775,6 +782,7 @@ class MemberService(RecordService):
                 active=False,
                 request_id=request_item.id,
             )
+        return request_item
 
     @unit_of_work()
     def invite(self, identity, community_id, data, uow=None):

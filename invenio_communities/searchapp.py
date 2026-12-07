@@ -20,6 +20,7 @@ def search_app_context():
             headers={"Accept": "application/vnd.inveniordm.v1+json"},
             pagination_options=(10, 25),
             endpoint="/api/communities",
+            overrides={"communityType": "community"}
         ),
         "search_app_communities_subcommunities_config": partial(
             search_app_config,

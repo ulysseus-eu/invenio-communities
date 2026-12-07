@@ -23,6 +23,7 @@ COLLECTIONS_PERMISSION_POLICY = CommunityPermissionPolicy
 COMMUNITIES_ROUTES = {
     "frontpage": "/communities",
     "search": "/communities-search",
+    "r-and-i-groups-search": "/r-and-i-groups-search",
     "deprecated_search": "/communities/search",
     "new": "/communities-new",
     "deprecated_new": "/communities/new",
@@ -40,6 +41,31 @@ COMMUNITIES_ROUTES = {
     "membership_requests": "/communities/<pid_value>/membership-requests",
     "about": "/communities/<pid_value>/about",
     "curation_policy": "/communities/<pid_value>/curation-policy",
+    "frontpage_persons": "/persons",
+    "search_persons": "/persons/search",
+    "new_persons": "/persons/new",
+    "settings_persons": "/persons/<pid_value>/settings",
+    "requests_persons": "/persons/<pid_value>/requests",
+    "settings_privileges_persons": "/persons/<pid_value>/settings/privileges",
+    "settings_submission_policy_persons": "/persons/<pid_value>/settings/submission-policy",
+    "settings_pages_persons": "/persons/<pid_value>/settings/pages",
+    "members_persons": "/persons/<pid_value>/members",
+    "invitations_persons": "/persons/<pid_value>/invitations",
+    "about_persons": "/persons/<pid_value>/about",
+    "persons_profile": "/persons/<pid_value>/profile",
+    "curation_policy_persons": "/persons/<pid_value>/curation-policy",
+    "frontpage_organizations": "/organizations",
+    "search_organizations": "/organizations/search",
+    "new_organizations": "/organizations/new",
+    "settings_organizations": "/organizations/<pid_value>/settings",
+    "requests_organizations": "/organizations/<pid_value>/requests",
+    "settings_privileges_organizations": "/organizations/<pid_value>/settings/privileges",
+    "settings_submission_policy_organizations": "/organizations/<pid_value>/settings/submission-policy",
+    "settings_pages_organizations": "/organizations/<pid_value>/settings/pages",
+    "members_organizations": "/organizations/<pid_value>/members",
+    "invitations_organizations": "/organizations/<pid_value>/invitations",
+    "about_organizations": "/organizations/<pid_value>/about",
+    "curation_policy_organizations": "/organizations/<pid_value>/curation-policy",
 }
 
 """Communities ui endpoints."""
@@ -57,6 +83,102 @@ COMMUNITIES_FACETS = {
             "field": "visibility",
         },
     },
+    "university": {
+        "facet": facets.university,
+        "ui": {
+            "field": "university",
+        },
+    },
+    "gender": {
+        "facet": facets.gender,
+        "ui": {
+            "field": "gender",
+        }
+    },
+    "expert_profile": {
+        "facet": facets.expert_profile,
+        "ui": {
+            "field": "expert_profile",
+        }
+    },
+    "carrer_stage": {
+        "facet": facets.career_stage,
+        "ui": {
+            "field": "carrer_stage",
+        }
+    },
+    "trl_level": {
+        "facet": facets.trl_level,
+        "ui": {
+            "field": "trl_level",
+        }
+    },
+    "areas_of_expertise": {
+        "facet": facets.areas_of_expertise,
+        "ui": {
+            "field": "areas_of_expertise",
+        }
+    },
+    "main_keywords": {
+        "facet": facets.main_keywords,
+        "ui": {
+            "field": "main_keywords",
+        }
+    },
+    "eu_proposal_writer": {
+        "facet": facets.eu_proposal_writer,
+        "ui": {
+            "field": "eu_proposal_writer",
+        }
+    },
+    "eu_project_leader":{
+        "facet": facets.eu_project_leader,
+        "ui": {
+            "field": "eu_project_leader",
+        }
+    },
+    "eu_project_member":{
+        "facet": facets.eu_project_member,
+        "ui": {
+            "field": "eu_project_member",
+        }
+    },
+    "eu_project_evaluator":{
+        "facet": facets.eu_project_evaluator,
+        "ui": {
+            "field": "eu_project_evaluator",
+        }
+    },
+    "knowledge_transfer": {
+        "facet": facets.knowledge_transfer,
+        "ui": {
+            "field": "knowledge_transfer",
+        }
+    },
+    "knowledge_transfer_experience": {
+        "facet": facets.knowledge_transfer_experience,
+        "ui": {
+            "field": "knowledge_transfer_experience",
+        }
+    },
+    "interest_in_joint_research_groups": {
+        "facet": facets.interest_in_joint_research_groups,
+        "ui": {
+            "field": "interest_in_joint_research_groups",
+        }
+    },
+    "coil_participation": {
+        "facet": facets.coil_participation,
+        "ui": {
+            "field": "coil_participation",
+        }
+    },
+    "research_with_us": {
+        "facet": facets.research_with_us,
+        "ui": {
+            "field": "research_with_us",
+        }
+    }
 }
 """Available facets defined for this module."""
 
@@ -140,10 +262,58 @@ COMMUNITIES_ROLES = [
 """Community roles."""
 
 COMMUNITIES_SEARCH = {
-    "facets": ["type", "visibility"],
+    "facets": [
+        "type",
+        "university",
+        "gender",
+        "expert_profile",
+        "carrer_stage",
+        "trl_level",
+        "areas_of_expertise",
+        "main_keywords",
+        "eu_proposal_writer",
+        "eu_project_leader",
+        "eu_project_member",
+        "eu_project_evaluator",
+        "knowledge_transfer",
+        "knowledge_transfer_experience",
+        "interest_in_joint_research_groups",
+        "coil_participation",
+        "research_with_us"
+    ],
     "sort": ["bestmatch", "newest", "oldest"],
 }
+COMMUNITIES_COMMUNITIES_SEARCH = COMMUNITIES_SEARCH
 """Community search configuration (i.e list of communities)"""
+
+COMMUNITIES_PERSONS_SEARCH = {
+    "facets": [
+        "university",
+        "gender",
+        "expert_profile",
+        "carrer_stage",
+        "trl_level",
+        "areas_of_expertise",
+        "main_keywords",
+        "eu_proposal_writer",
+        "eu_project_leader",
+        "eu_project_member",
+        "eu_project_evaluator",
+        "knowledge_transfer",
+        "knowledge_transfer_experience",
+        "interest_in_joint_research_groups",
+        "coil_participation",
+        "research_with_us"
+    ],
+    "sort": ["bestmatch", "newest", "oldest"],
+}
+"""Person search configuration (i.e list of persons)"""
+
+COMMUNITIES_ORGANIZATIONS_SEARCH = {
+    "facets": [],
+    "sort": ["bestmatch", "newest", "oldest"],
+}
+"""Organization search configuration (i.e list of organizations)"""
 
 COMMUNITIES_SEARCH_SORT_BY_VERIFIED = False
 """Sort communities by 'verified' first."""
@@ -350,6 +520,9 @@ For example:
     }]
 """
 
+# Preview: Feature flag for invenio-app-rdm v11
+COMMUNITIES_ADMINISTRATION_DISABLED = False
+
 COMMUNITIES_ALLOW_RESTRICTED = True
 
 # Cache duration
@@ -368,6 +541,9 @@ COMMUNITIES_OAI_SETS_PREFIX = "community-"
 
 COMMUNITIES_ALWAYS_SHOW_CREATE_LINK = False
 """Controls visibility of 'New Community' btn based on user's permission when set to True."""
+COMMUNITIES_SHOW_TYPES_LINK = False
+"""Controls visibility of community types in menu when set to True."""
+COMMUNITIES_SHOW_SPECIFIC_TYPES = True
 
 COMMUNITIES_ALLOW_MEMBERSHIP_REQUESTS = False
 """Feature flag for membership request."""

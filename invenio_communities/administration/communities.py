@@ -10,6 +10,7 @@ from flask import current_app
 from invenio_administration.views.base import (
     AdminResourceDetailView,
     AdminResourceListView,
+    AdminView,
 )
 from invenio_i18n import lazy_gettext as _
 from invenio_search_ui.searchconfig import search_app_config
@@ -121,3 +122,29 @@ class CommunityDetailView(AdminResourceDetailView):
         "ui.type.title_l10n": {"text": _("Type"), "order": 3},
         "created": {"text": _("Created"), "order": 5},
     }
+
+
+class PersonDetailView(CommunityDetailView):
+    """Admin person detail view"""
+    url = "/persons/<pid_value>"
+    api_endpoint = "/persons"
+    name = "person-details"
+    resource_config = "communities_resource"
+    title = "Person"
+    list_view_name = "communities"
+
+
+class OrganizationDetailView(CommunityDetailView):
+    """Admin organization detail view"""
+    url = "/organizations/<pid_value>"
+    api_endpoint = "/organizations"
+    name = "organization-details"
+    title = "Organization"
+    list_view_name = "communities"
+
+class ShowSpecificTypesView(AdminView):
+    name = "Show specific communities"
+    category = "Communities"
+    menu_label = "Specific communities"
+    icon = "target"
+    template = "invenio_communities/administration/community_specific_types.html"

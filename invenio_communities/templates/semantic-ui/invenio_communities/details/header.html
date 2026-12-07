@@ -105,8 +105,8 @@
               {% if community_ui["metadata"]["website"] %}
                 <div class="inline-computer mt-5 rel-mr-1">
                   <i class="linkify icon" aria-hidden="true"></i>
-                  <a href="{{ community_ui["metadata"]["website"] }}">
-                    {{ community_ui["metadata"]["website"] }}
+                  <a href="{{ community_ui['metadata']['website'] }}">
+                    {{ community_ui['metadata']['website'] }}
                   </a>
                 </div>
               {% endif %}
@@ -160,7 +160,17 @@
     <div
       class="ui container secondary pointing stackable menu page-subheader pl-0 pr-0 theme-primary">
       {% if community_menu_active %}
-        {% for item in current_menu.submenu('communities').children if (item.permissions == True or permissions[item.permissions]) and item.visible %}
+        {% set menu_name = "communities" %}
+        {% if community_ui["metadata"]["type"] is defined %}
+          {% if community_ui["metadata"]["type"]["id"] == "person" %}
+            {% set menu_name = "persons" %}
+          {% else %}
+            {% if community_ui["metadata"]["type"]["id"] == "organization" %}
+              {% set menu_name = "organizations" %}
+            {% endif %}
+          {% endif %}
+        {% endif %}
+        {% for item in current_menu.submenu(menu_name).children if (item.permissions == True or permissions[item.permissions]) and item.visible %}
           <a
             class="item {{ 'active' if active_community_header_menu_item == item.name }} {{ 'disabled' if not item.url }}"
             href="{{ item.url }}"

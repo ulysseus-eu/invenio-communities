@@ -3,6 +3,7 @@
 
 """Command-line tools for demo module."""
 
+import json
 import click
 from faker import Faker
 from flask import current_app
@@ -21,6 +22,7 @@ from invenio_search.engine import search as search_engine
 from invenio_search.utils import build_alias_name
 
 from .fixtures.demo import create_fake_community
+from .fixtures.create_community import create_community
 from .fixtures.tasks import create_demo_community
 from .proxies import current_communities, current_identities_cache
 
@@ -149,3 +151,17 @@ def custom_field_exists_in_communities(field_name):
         click.secho(f"Field {field_name} exists", fg="green")
     else:
         click.secho(f"Field {field_name} does not exist", fg="red")
+
+
+@communities.command("create")
+@click.argument("data")
+@with_appcontext
+def create(data):
+    """Create community."""
+    click.secho("Creating community...", fg="green")
+    
+    community = create_community(json.loads(data))
+    create_demo_community.delay(community)
+
+    click.secho("Created communities!", fg="green")
+    

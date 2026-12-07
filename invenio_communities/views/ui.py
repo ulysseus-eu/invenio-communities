@@ -36,9 +36,23 @@ from .communities import (
     communities_settings_submission_policy,
     communities_subcommunities,
     community_theme_css_config,
+    persons_profile,
     invitations,
     members,
     membership_requests,
+    organizations_frontpage,
+    organizations_members,
+    organizations_new,
+    organizations_requests,
+    organizations_search,
+    organizations_settings,
+    persons_frontpage,
+    persons_new,
+    persons_search,
+    persons_settings,
+    persons_requests,
+    persons_members,
+    r_and_i_groups_search,
 )
 from .decorators import warn_deprecation
 
@@ -102,10 +116,7 @@ def _show_create_community_link():
 
 def _has_about_page_content():
     """Function used to check if about page has content."""
-    community = request.community
-    if community and "metadata" in community and "page" in community["metadata"]:
-        return community["metadata"]["page"] != ""
-    return False
+    return request.community.get("metadata",{}).get("page", "") != ""
 
 
 def _has_curation_policy_page_content():
@@ -142,6 +153,18 @@ def create_ui_blueprint(app):
     )
 
     blueprint.add_url_rule(
+        routes["frontpage_persons"],
+        view_func=persons_frontpage,
+        strict_slashes=False,
+    )
+
+    blueprint.add_url_rule(
+        routes["frontpage_organizations"],
+        view_func=organizations_frontpage,
+        strict_slashes=False,
+    )
+
+    blueprint.add_url_rule(
         routes["search"],
         view_func=communities_search,
         strict_slashes=False,
@@ -157,8 +180,36 @@ def create_ui_blueprint(app):
     )
 
     blueprint.add_url_rule(
+        routes["r-and-i-groups-search"],
+        view_func=r_and_i_groups_search,
+        strict_slashes=False,
+    )
+
+    blueprint.add_url_rule(
+        routes["search_persons"],
+        view_func=persons_search,
+        strict_slashes=False,
+    )
+
+    blueprint.add_url_rule(
+        routes["search_organizations"],
+        view_func=organizations_search,
+        strict_slashes=False,
+    )
+
+    blueprint.add_url_rule(
         routes["new"],
         view_func=communities_new,
+    )
+
+    blueprint.add_url_rule(
+        routes["new_persons"],
+        view_func=persons_new,
+    )
+
+    blueprint.add_url_rule(
+        routes["new_organizations"],
+        view_func=organizations_new,
     )
 
     blueprint.add_url_rule(
@@ -172,6 +223,11 @@ def create_ui_blueprint(app):
     blueprint.add_url_rule(
         routes["about"],
         view_func=communities_about,
+    )
+
+    blueprint.add_url_rule(
+        routes["persons_profile"],
+        view_func=persons_profile,
     )
 
     blueprint.add_url_rule(
@@ -227,6 +283,81 @@ def create_ui_blueprint(app):
         "/communities/<pid_value>/community-theme-<revision>.css",
         view_func=community_theme_css_config,
     )
+
+    blueprint.add_url_rule(
+        routes["curation_policy_persons"],
+        view_func=communities_curation_policy,
+    )
+
+    # Settings tab routes
+    blueprint.add_url_rule(
+        routes["settings_persons"],
+        view_func=persons_settings,
+    )
+
+    blueprint.add_url_rule(
+        routes["requests_persons"],
+        view_func=persons_requests,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_privileges_persons"],
+        view_func=communities_settings_privileges,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_submission_policy_persons"],
+        view_func=communities_settings_submission_policy,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_pages_persons"],
+        view_func=communities_settings_pages,
+    )
+
+    blueprint.add_url_rule(routes["members_persons"], view_func=persons_members)
+
+    blueprint.add_url_rule(routes["invitations_persons"], view_func=invitations)
+
+    blueprint.add_url_rule(
+        routes["about_organizations"],
+        view_func=communities_about,
+    )
+
+    blueprint.add_url_rule(
+        routes["curation_policy_organizations"],
+        view_func=communities_curation_policy,
+    )
+
+    # Settings tab routes
+    blueprint.add_url_rule(
+        routes["settings_organizations"],
+        view_func=organizations_settings,
+    )
+
+    blueprint.add_url_rule(
+        routes["requests_organizations"],
+        view_func=organizations_requests,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_privileges_organizations"],
+        view_func=communities_settings_privileges,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_submission_policy_organizations"],
+        view_func=communities_settings_submission_policy,
+    )
+
+    blueprint.add_url_rule(
+        routes["settings_pages_organizations"],
+        view_func=communities_settings_pages,
+    )
+
+    blueprint.add_url_rule(routes["members_organizations"], view_func=organizations_members)
+
+    blueprint.add_url_rule(routes["invitations_organizations"], view_func=invitations)
 
     # Register error handlers
     blueprint.register_error_handler(PermissionDenied, record_permission_denied_error)

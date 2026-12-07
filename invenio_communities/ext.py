@@ -5,6 +5,7 @@
 
 """Invenio communities extension."""
 
+from flask import current_app
 from flask_menu import current_menu
 from flask_principal import identity_loaded
 from invenio_accounts.signals import datastore_post_commit
@@ -139,11 +140,22 @@ def finalize_app(app):
 
 
 def register_menus(app):
+    show_specific_types = current_app.config.get("COMMUNITIES_SHOW_SPECIFIC_TYPES", False)
     """Register community menu items."""
-    current_menu.submenu("main.communities").register(
-        endpoint="invenio_communities.communities_frontpage",
-        text=_("Communities"),
+    current_menu.submenu("main.persons").register(
+        endpoint="invenio_communities.persons_search",
+        text=_("Experts"),
         order=1,
+    )
+    current_menu.submenu("main.r_and_i_groups").register(
+        endpoint="invenio_communities.r_and_i_groups_search",
+        text=_("R&I Groups"),
+        order=2,
+    )
+    current_menu.submenu("main.communities").register(
+        endpoint="invenio_communities.communities_search",
+        text=_("Communities"),
+        order=3,
     )
     current_menu.submenu("plus.community").register(
         endpoint="invenio_communities.communities_new",
@@ -193,6 +205,78 @@ def register_menus(app):
         expected_args=["pid_value"],
         **{"icon": "info", "permissions": "can_read"},
     )
+    if show_specific_types:
+        """Register persons menu items."""
+        persons = current_menu.submenu("persons")
+
+        persons.submenu("requests").register(
+            endpoint="invenio_communities.persons_requests",
+            text=_("Requests"),
+            order=2,
+            expected_args=["pid_value"],
+            **{"icon": "comments", "permissions": "can_search_requests"}
+        )
+        persons.submenu("members").register(
+            endpoint="invenio_communities.persons_members",
+            text=_("Members"),
+            order=3,
+            expected_args=["pid_value"],
+            **{"icon": "users", "permissions": "can_members_search_public"}
+        )
+        persons.submenu("settings").register(
+            endpoint="invenio_communities.persons_settings",
+            text=_("Settings"),
+            order=4,
+            expected_args=["pid_value"],
+            **{"icon": "settings", "permissions": "can_update"}
+        )
+        persons.submenu("profile").register(
+            endpoint="invenio_communities.persons_profile",
+            text=_("Profile"),
+            order=5,
+            expected_args=["pid_value"],
+            **{"icon": "info", "permissions": True}
+        )
+
+        """Register organizations menu items."""
+        organizations = current_menu.submenu("organizations")
+
+        organizations.submenu("requests").register(
+            endpoint="invenio_communities.organizations_requests",
+            text=_("Requests"),
+            order=2,
+            expected_args=["pid_value"],
+            **{"icon": "comments", "permissions": "can_search_requests"}
+        )
+        organizations.submenu("members").register(
+            endpoint="invenio_communities.organizations_members",
+            text=_("Members"),
+            order=3,
+            expected_args=["pid_value"],
+            **{"icon": "users", "permissions": "can_members_search_public"}
+        )
+        organizations.submenu("settings").register(
+            endpoint="invenio_communities.organizations_settings",
+            text=_("Settings"),
+            order=4,
+            expected_args=["pid_value"],
+            **{"icon": "settings", "permissions": "can_update"}
+        )
+
+        organizations.submenu("curation_policy").register(
+            endpoint="invenio_communities.communities_curation_policy",
+            text=_("Curation policy"),
+            order=5,
+            expected_args=["pid_value"],
+            **{"icon": "balance scale", "permissions": "can_read"}
+        )
+        organizations.submenu("about").register(
+            endpoint="invenio_communities.communities_about",
+            text=_("About"),
+            order=6,
+            expected_args=["pid_value"],
+            **{"icon": "info", "permissions": "can_read"}
+        )
 
 
 def init(app):

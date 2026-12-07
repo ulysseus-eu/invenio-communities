@@ -108,6 +108,54 @@ def on_datastore_post_commit(sender, session):
                 on_user_membership_change(Identity(user.id))
 
 
+# Class to handle community types
+class CommunityType:
+    person = "person"
+    expert = "expert"
+    community = "community"
+    organization = "organization"
+    singulars = {
+            person: person,
+            expert: expert,
+            community: community,
+            organization: organization,
+        }
+    plurals = {
+            person: "persons",
+            expert: "experts",
+            community: "communities",
+            organization: "organizations",
+        }
+    def __init__(self, i_type=community):
+        self.community_type = i_type
+
+    def get_community_type_for_ui(self, for_ui: bool) -> str:
+        a_community_type = self.community_type
+        if for_ui and a_community_type == self.person:
+            a_community_type = self.expert
+        return a_community_type
+
+    def get_singular(self, for_ui=False):
+        a_community_type = self.get_community_type_for_ui(for_ui)
+        return self.singulars.get(a_community_type, self.singulars[self.community])
+
+    def get_plural(self, for_ui=False):
+        a_community_type = self.get_community_type_for_ui(for_ui)
+        return self.plurals.get(a_community_type, self.plurals[self.community])
+
+    def get_singular_capitalized(self, for_ui=False):
+        return self.get_singular(for_ui).capitalize()
+
+    def get_plural_capitalized(self, for_ui=False):
+        return self.get_plural(for_ui).capitalize()
+
+    def get_singular_with_prefix_or_empty(self,prefix='', for_ui=False):
+        return prefix+self.get_singular(for_ui) if self.community_type != self.community else ""
+
+    def get_plural_with_prefix_or_empty(self,prefix='', for_ui=False):
+        return prefix+self.get_plural(for_ui) if self.community_type != self.community else ""
+
+
 def humanize_byte_size(size):
     """Converts bytes to largest unit (e.g., KB, MB, GB)."""
     BYTES_PER_UNIT = 1000
@@ -117,3 +165,17 @@ def humanize_byte_size(size):
         if s < BYTES_PER_UNIT:
             return s.quantize(q, rounding=ROUND_HALF_UP), unit
         s /= BYTES_PER_UNIT
+
+
+expertise_thematic_options = {
+    "1135": "agricultural sciences",
+    "1174": "engineering and technology",
+    "1383": "humanities",
+    "1450": "medical and health sciences",
+    "1627": "natural sciences",
+    "2019": "social sciences"
+}
+
+
+def slugify_name(user_name):
+    return user_name.lower().replace(" ", "-").replace("_", "-")

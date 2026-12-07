@@ -7,7 +7,7 @@
 
 from copy import deepcopy
 
-from flask import abort, current_app, g, render_template
+from flask import abort, current_app, g, render_template, url_for, request
 from flask.templating import _render
 from flask_login import login_required
 from invenio_i18n import lazy_gettext as _
@@ -21,6 +21,7 @@ from ..communities.resources.ui_schema import TypesSchema
 from ..errors import LogoNotFoundError
 from .decorators import pass_community
 from .template_loader import CommunityThemeChoiceJinjaLoader
+from ..utils import CommunityType
 
 VISIBILITY_FIELDS = [
     {
@@ -28,14 +29,14 @@ VISIBILITY_FIELDS = [
         "value": "public",
         "icon": "group",
         "helpText": _(
-            "Your community is publicly accessible" " and shows up in search results."
+            "Your community or person is publicly accessible" " and shows up in search results."
         ),
     },
     {
         "text": _("Restricted"),
         "value": "restricted",
         "icon": "lock",
-        "helpText": _("Your community is restricted to users" " with access."),
+        "helpText": _("Your community or person is restricted to users" " with access."),
     },
 ]
 
@@ -83,14 +84,14 @@ REVIEW_POLICY_FIELDS = [
         "text": _("Review all submissions"),
         "value": "closed",
         "icon": "lock",
-        "helpText": _("All submissions to the community must be reviewed."),
+        "helpText": _("All submissions to the community or person must be reviewed."),
     },
     {
         "text": _("Allow curators, managers and owners to publish without review"),
         "value": "open",
         "icon": "group",
         "helpText": _(
-            "Submissions to the community by default requires review, but curators, managers and owners can publish directly without review."
+            "Submissions to the community or person will by default require review, but curators, managers and owners can publish directly without review."
         ),
     },
     {
@@ -98,7 +99,7 @@ REVIEW_POLICY_FIELDS = [
         "value": "members",
         "icon": "lock open",
         "helpText": _(
-            "Submissions to the community by default requires review, but all community members can publish directly without review."
+            "Submissions to the community or person by default requires review, but all community members can publish directly without review."
         ),
     },
 ]
@@ -132,6 +133,7 @@ HEADER_PERMISSIONS = {
     "moderate",
     "request_membership",
     "submit_record",
+    "read_profile"
 }
 
 PRIVATE_PERMISSIONS = HEADER_PERMISSIONS | {
@@ -204,13 +206,24 @@ def _get_roles_can_invite(community_id):
     )
 
 
-def communities_frontpage():
+def communities_frontpage(community_type=CommunityType()):
     """Communities index page."""
     can_create = current_communities.service.check_permission(g.identity, "create")
     return render_template(
         "invenio_communities/frontpage.html",
         permissions=dict(can_create=can_create),
+        community_type=community_type
     )
+
+
+def persons_frontpage():
+    """Persons index page."""
+    return communities_frontpage(community_type=CommunityType(CommunityType.person))
+
+
+def organizations_frontpage():
+    """Organizations index page."""
+    return communities_frontpage(community_type=CommunityType(CommunityType.organization))
 
 
 def communities_search():
@@ -219,6 +232,38 @@ def communities_search():
     return render_template(
         "invenio_communities/search.html",
         permissions=dict(can_create=can_create),
+        community_type=CommunityType()
+    )
+
+
+def r_and_i_groups_search():
+    """Communities search page."""
+    can_create = current_communities.service.check_permission(g.identity, "create")
+    return render_template(
+        "invenio_communities/search.html",
+        permissions=dict(can_create=can_create),
+        community_type=CommunityType(),
+        initialQueryState={"page": 1,"size": 10,"sortBy": "newest","filters": [["type", "r&i-group"]]}
+    )
+
+
+def persons_search():
+    """Persons search page."""
+    can_create = current_communities.service.check_permission(g.identity, "create")
+    return render_template(
+        "invenio_communities/search.html",
+        permissions=dict(can_create=can_create),
+        community_type=CommunityType(CommunityType.person)
+    )
+
+
+def organizations_search():
+    """Organizations search page."""
+    can_create = current_communities.service.check_permission(g.identity, "create")
+    return render_template(
+        "invenio_communities/search.html",
+        permissions=dict(can_create=can_create),
+        community_type=CommunityType(CommunityType.organization)
     )
 
 
@@ -264,7 +309,7 @@ def load_custom_fields(dump_only_required=False):
 
 
 @login_required
-def communities_new():
+def communities_new(community_type=CommunityType(CommunityType.community)):
     """Communities creation page."""
     can_create = current_communities.service.check_permission(g.identity, "create")
     if not can_create:
@@ -281,12 +326,25 @@ def communities_new():
                 visibility=VISIBILITY_FIELDS,
             ),
             SITE_UI_URL=current_app.config["SITE_UI_URL"],
+            community_type=community_type.community_type,
         ),
         custom_fields=load_custom_fields(
             dump_only_required=True,
         ),
         can_create_restricted=can_create_restricted,
     )
+
+
+@login_required
+def persons_new():
+    """Persons creation page."""
+    return communities_new(community_type=CommunityType(CommunityType.person))
+
+
+@login_required
+def organizations_new():
+    """Persons creation page."""
+    return communities_new(community_type=CommunityType(CommunityType.organization))
 
 
 @login_required
@@ -582,3 +640,68 @@ def community_theme_css_config(pid_value, revision, community):
         200,
         {"Cache-control": "max-age 1 year", "Content-Type": "text/css; charset=utf-8"},
     )
+
+@pass_community(serialize=True)
+def persons_settings(pid_value, community, community_ui):
+    """Person settings/profile page."""
+    return communities_settings(pid_value=pid_value, community=community, community_ui=community_ui)
+
+
+@pass_community(serialize=True)
+def persons_requests(pid_value, community, community_ui):
+    """Person request page."""
+    return communities_requests(pid_value=pid_value, community=community, community_ui=community_ui)
+
+
+@pass_community(serialize=True)
+def persons_members(pid_value, community, community_ui):
+    """Persons members page."""
+    return members(pid_value=pid_value, community=community, community_ui=community_ui)
+
+
+@pass_community(serialize=True)
+def persons_profile(pid_value, community, community_ui):
+    """Persons profile page."""
+
+    permissions = community.has_permissions_to(HEADER_PERMISSIONS)
+
+    if not permissions["can_read_profile"]:
+        url = url_for(
+            "invenio_app_rdm_communities.persons_detail",
+            pid_value=community.data["slug"],
+            **request.args
+        )
+        return render_community_theme_template(
+            "invenio_communities/details/profile/not_authorized.html",
+            theme=community_ui.get("theme", {}),
+            community=community,
+            community_ui=community_ui,
+            permissions=permissions,
+            custom_fields_ui=load_custom_fields(dump_only_required=False)["ui"])
+
+    return render_community_theme_template(
+        "invenio_communities/details/profile/index.html",
+        theme=community_ui.get("theme", {}),
+        community=community,
+        community_ui=community_ui,
+        permissions=permissions,
+        custom_fields_ui=load_custom_fields(dump_only_required=False)["ui"])
+
+@pass_community(serialize=True)
+def organizations_settings(pid_value, community, community_ui):
+    """Person settings/profile page."""
+    return communities_settings(pid_value=pid_value, community=community, community_ui=community_ui)
+
+
+@pass_community(serialize=True)
+def organizations_requests(pid_value, community, community_ui):
+    """Person request page."""
+    return communities_requests(pid_value=pid_value, community=community, community_ui=community_ui)
+
+
+@pass_community(serialize=True)
+def organizations_members(pid_value, community, community_ui):
+    """Persons members page."""
+    return members(pid_value=pid_value, community=community, community_ui=community_ui)
+
+

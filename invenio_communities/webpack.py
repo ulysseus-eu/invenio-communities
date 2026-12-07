@@ -41,6 +41,7 @@ communities = WebpackThemeBundle(
                 "invenio-communities-admin-featured": "./js/invenio_communities/administration/details.js",
                 "invenio-communities-subcommunities": "./js/invenio_communities/subcommunity/search.js",
                 "invenio-communities-subcommunities-new": "./js/invenio_communities/subcommunity/new.js",
+                "invenio-communities-admin-specific-types": "./js/invenio_communities/administration/specific-types.js",
             },
             dependencies={
                 "@semantic-ui-react/css-patch": "^1.0.0",

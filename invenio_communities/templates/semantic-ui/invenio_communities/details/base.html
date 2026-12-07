@@ -8,9 +8,10 @@
 {%- block javascript %}
 {{ super() }}
 {{ webpack['invenio-communities-header.js'] }}
+{{ webpack['invenio-communities-community-profile-pages.js'] }}
 {%- endblock javascript %}
 
 {%- block page_body %}
-  {% set community_menu_active = True %}
-  {% include "invenio_communities/details/header.html" %}
+{% set community_menu_active = True %}
+{% include "invenio_communities/details/header.html" %}
 {%- endblock page_body %}

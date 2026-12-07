@@ -128,6 +128,21 @@ class CommunityAccessSchema(Schema):
     )
 
 
+class PersonSchema(Schema):
+    """Person schema."""
+    given_name = SanitizedUnicode(required=False, validate=_not_blank(max=250))
+    middle_name = SanitizedUnicode(required=False, validate=_not_blank(max=250))
+    family_name = SanitizedUnicode(required=True, validate=_not_blank(max=250))
+    user_id = fields.String()
+
+
+
+class OrganizationSchema(Schema):
+    """Person schema."""
+    gridcode = SanitizedUnicode(required=False, validate=_not_blank(max=250))
+    ror = SanitizedUnicode(required=False, validate=_not_blank(max=250))
+
+
 # TODO: Probably this should be the default behavior for all relations
 class AffiliationRelationSchema(BaseAffiliationRelationSchema):
     """Relaxed affiliation relation schema."""
@@ -143,6 +158,8 @@ class CommunityMetadataSchema(Schema):
 
     title = SanitizedUnicode(required=True, validate=_not_blank(max=250))
     description = SanitizedUnicode(validate=_not_blank(max=250))
+    person = fields.Nested(PersonSchema, required=False)
+    organization = fields.Nested(OrganizationSchema, required=False)
 
     curation_policy = SanitizedHTML(validate=no_longer_than(max=50000))
     page = SanitizedHTML(validate=no_longer_than(max=50000))
@@ -243,6 +260,8 @@ class BaseCommunitySchema(BaseRecordSchema, FieldPermissionsMixin):
     )
     metadata = NestedAttribute(CommunityMetadataSchema, required=True)
     access = NestedAttribute(CommunityAccessSchema, required=True)
+
+    user_profile = fields.Raw()
 
     custom_fields = NestedAttribute(
         partial(CustomFieldsSchema, fields_var="COMMUNITIES_CUSTOM_FIELDS")

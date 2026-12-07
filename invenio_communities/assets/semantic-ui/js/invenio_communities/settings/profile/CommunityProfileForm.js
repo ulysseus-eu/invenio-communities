@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: MIT
  */
 
+import { FundingField } from "@js/invenio_vocabularies";
 import { i18next } from "@translations/invenio_communities/i18next";
 import { Formik } from "formik";
 import _cloneDeep from "lodash/cloneDeep";
@@ -19,31 +20,38 @@ import _mapValues from "lodash/mapValues";
 import _pick from "lodash/pick";
 import _pickBy from "lodash/pickBy";
 import _unset from "lodash/unset";
+import PropTypes from "prop-types";
 import React, { Component } from "react";
-import { FundingField } from "@js/invenio_vocabularies";
 import {
   AccordionField,
+  AffiliationsSuggestions,
   CustomFields,
   FieldLabel,
   RemoteSelectField,
   SelectField,
-  TextField,
   TextAreaField,
-  AffiliationsSuggestions,
+  TextField,
 } from "react-invenio-forms";
-import { Button, Form, Grid, Icon, Message, Divider } from "semantic-ui-react";
+import Overridable from "react-overridable";
+import { Button, Divider, Form, Grid, Icon, Message } from "semantic-ui-react";
 import * as Yup from "yup";
 import { CommunityApi } from "../../api";
 import { communityErrorSerializer } from "../../api/serializers";
+import { CommunityType } from "../../community";
+import { CommunityPersonAdditionalFields } from "./community-person-additional-fields";
 import { CustomFieldSerializer } from "./CustomFieldSerializer";
-import PropTypes from "prop-types";
 import { default as DangerZone } from "./DangerZone";
 import { default as LogoUploader } from "./LogoUploader";
-import Overridable from "react-overridable";
 
-const COMMUNITY_VALIDATION_SCHEMA = Yup.object({
+export const COMMUNITY_VALIDATION_SCHEMA = Yup.object({
   metadata: Yup.object({
-    title: Yup.string().max(250, i18next.t("Maximum number of characters is 2000")),
+    title: Yup.string().when("type", {
+      is: (val) => val && val["id"] === CommunityType.person,
+      then: Yup.string(),
+      otherwise: Yup.string()
+        .required("Community shall have a name")
+        .max(250, i18next.t("Maximum number of characters is 250")),
+    }),
     description: Yup.string().max(
       250,
       i18next.t("Maximum number of characters is 250")
@@ -52,7 +60,22 @@ const COMMUNITY_VALIDATION_SCHEMA = Yup.object({
     type: Yup.object().shape({
       id: Yup.string(),
     }),
+    person: Yup.object().when("type", {
+      is: (val) => val && val["id"] === CommunityType.person,
+      then: Yup.object().shape({
+        given_name: Yup.string().required("First name is required"),
+        family_name: Yup.string().required("Last name is required"),
+      }),
+    }),
+    organizations: Yup.array().when("type", {
+      is: (val) => val && val["id"] === CommunityType.organization,
+      then: Yup.array().min(
+        1,
+        i18next.t("Minimum number of organizations is 1")
+      ),
+    }),
   }),
+  slug: Yup.string().required("Slug is required for any community"),
 });
 
 /**
@@ -62,7 +85,7 @@ const COMMUNITY_VALIDATION_SCHEMA = Yup.object({
  * @param {object} obj - potentially empty object
  * @returns {object} community - without empty fields
  */
-const removeEmptyValues = (obj) => {
+export const removeEmptyValues = (obj) => {
   if (_isArray(obj)) {
     let mappedValues = obj.map((value) => removeEmptyValues(value));
     return mappedValues.filter((value) => {
@@ -97,6 +120,8 @@ class CommunityProfileForm extends Component {
       metadata: {
         description: "",
         title: "",
+        person: {},
+        organization: {},
         curation_policy: "",
         type: {},
         website: "",
@@ -259,7 +284,9 @@ class CommunityProfileForm extends Component {
 
       let serializedValue = {};
       if (fund !== null) {
-        serializedValue = Array.isArray(fund) ? fund.map(_serialize) : _serialize(fund);
+        serializedValue = Array.isArray(fund)
+          ? fund.map(_serialize)
+          : _serialize(fund);
       }
       return serializedValue;
     };
@@ -270,7 +297,9 @@ class CommunityProfileForm extends Component {
     const organizations = submittedCommunity.metadata.organizations.map(
       (organization) => {
         const orgName = this.knownOrganizations[organization];
-        return orgName ? { id: organization, name: orgName } : { name: organization };
+        return orgName
+          ? { id: organization, name: orgName }
+          : { name: organization };
       }
     );
 
@@ -294,6 +323,12 @@ class CommunityProfileForm extends Component {
       ...submittedCommunity,
       metadata: { ...values.metadata, organizations, funding },
     };
+    if (submittedCommunity.metadata.type?.id === CommunityType.person) {
+      submittedCommunity.metadata["title"] =
+        submittedCommunity.metadata.person.family_name +
+        ", " +
+        submittedCommunity.metadata.person.given_name;
+    }
 
     // Clean values
     submittedCommunity = removeEmptyValues(submittedCommunity);
@@ -309,7 +344,8 @@ class CommunityProfileForm extends Component {
   onSubmit = async (values, { setSubmitting, setFieldError }) => {
     setSubmitting(true);
     const payload = this.serializeValues(values);
-    const client = new CommunityApi();
+    const client = new CommunityApi("/api/persons");
+
     const { community } = this.props;
 
     try {
@@ -342,13 +378,26 @@ class CommunityProfileForm extends Component {
       permissions,
     } = this.props;
     const { error } = this.state;
+    const includesPaths = [
+      "metadata.title",
+      "metadata.person.given_name",
+      "metadata.person.family_name",
+      "metadata.type.id",
+      "metadata.website",
+      "metadata.organizations",
+      "metadata.description",
+    ];
+    const isPerson = community.metadata.type?.id === CommunityType.person;
+    const isOrganization =
+      community.metadata.type?.id === CommunityType.organization;
+    const shallDisplayType = !(isPerson || isOrganization);
     return (
       <Formik
         initialValues={this.getInitialValues(community)}
         validationSchema={COMMUNITY_VALIDATION_SCHEMA}
         onSubmit={this.onSubmit}
       >
-        {({ isSubmitting, isValid, handleSubmit }) => (
+        {({ isSubmitting, isValid, handleSubmit, values }) => (
           <Form onSubmit={handleSubmit} className="communities-profile">
             <Message hidden={error === ""} negative>
               <Grid container>
@@ -367,28 +416,31 @@ class CommunityProfileForm extends Component {
                   className="rel-pb-2"
                 >
                   <AccordionField
-                    includesPaths={[
-                      "metadata.title",
-                      "metadata.type.id",
-                      "metadata.website",
-                      "metadata.organizations",
-                      "metadata.description",
-                    ]}
+                    includesPaths={includesPaths}
                     label={i18next.t("Basic information")}
                     active
                   >
                     <div className="rel-ml-1 rel-mr-1">
-                      <TextField
-                        fluid
-                        fieldPath="metadata.title"
-                        label={
-                          <FieldLabel
-                            htmlFor="metadata.title"
-                            icon="book"
-                            label={i18next.t("Name")}
-                          />
-                        }
-                      />
+                      {values.metadata.type.id !== CommunityType.person && (
+                        <TextField
+                          fluid
+                          fieldPath="metadata.title"
+                          label={
+                            <FieldLabel
+                              htmlFor="metadata.title"
+                              icon="book"
+                              label={i18next.t("Name")}
+                            />
+                          }
+                        />
+                      )}
+
+                      {values.metadata.type.id === CommunityType.person && (
+                        <CommunityPersonAdditionalFields
+                          fieldPath={"metadata.person"}
+                          personValues={values.metadata.person}
+                        />
+                      )}
 
                       <Overridable
                         id="InvenioCommunities.CommunityProfileForm.TextAreaField.MetadataDescription"
@@ -407,29 +459,31 @@ class CommunityProfileForm extends Component {
                         />
                       </Overridable>
 
-                      <Overridable
-                        id="InvenioCommunities.CommunityProfileForm.SelectField.MetadataType"
-                        community={community}
-                      >
-                        <SelectField
-                          search
-                          clearable
-                          fieldPath="metadata.type.id"
-                          label={
-                            <FieldLabel
-                              htmlFor="metadata.type.id"
-                              icon="tag"
-                              label={i18next.t("Type")}
-                            />
-                          }
-                          options={types.map((ct) => {
-                            return {
-                              value: ct.id,
-                              text: ct?.title_l10n ?? ct.id,
-                            };
-                          })}
-                        />
-                      </Overridable>
+                      {shallDisplayType && (
+                        <Overridable
+                          id="InvenioCommunities.CommunityProfileForm.SelectField.MetadataType"
+                          community={community}
+                        >
+                          <SelectField
+                            search
+                            clearable
+                            fieldPath="metadata.type.id"
+                            label={
+                              <FieldLabel
+                                htmlFor="metadata.type.id"
+                                icon="tag"
+                                label={i18next.t("Type")}
+                              />
+                            }
+                            options={types.map((ct) => {
+                              return {
+                                value: ct.id,
+                                text: ct?.title_l10n ?? ct.id,
+                              };
+                            })}
+                          />
+                        </Overridable>
+                      )}
 
                       <Overridable
                         id="InvenioCommunities.CommunityProfileForm.TextField.MetadataWebsite"
@@ -459,7 +513,9 @@ class CommunityProfileForm extends Component {
                           suggestionAPIHeaders={{
                             Accept: "application/vnd.inveniordm.v1+json",
                           }}
-                          placeholder={i18next.t("Search for an organization by name")}
+                          placeholder={i18next.t(
+                            "Search for an organization by name"
+                          )}
                           clearable
                           multiple
                           initialSuggestions={_get(
@@ -471,9 +527,10 @@ class CommunityProfileForm extends Component {
                             // Add organization IDs to known organizations
                             organizations.forEach((organization) => {
                               // eslint-disable-next-line no-prototype-builtins
-                              const isKnownOrg = this.knownOrganizations.hasOwnProperty(
-                                organization.id
-                              );
+                              const isKnownOrg =
+                                this.knownOrganizations.hasOwnProperty(
+                                  organization.id
+                                );
                               if (!isKnownOrg) {
                                 this.knownOrganizations = {
                                   ...this.knownOrganizations,
@@ -490,9 +547,13 @@ class CommunityProfileForm extends Component {
                               label={i18next.t("Organizations")}
                             />
                           }
-                          noQueryMessage={i18next.t("Search for organizations...")}
+                          noQueryMessage={i18next.t(
+                            "Search for organizations..."
+                          )}
                           allowAdditions
-                          search={(filteredOptions, searchQuery) => filteredOptions}
+                          search={(filteredOptions, searchQuery) =>
+                            filteredOptions
+                          }
                         />
                       </Overridable>
                     </div>
@@ -547,9 +608,13 @@ class CommunityProfileForm extends Component {
                             return {
                               id: funder.id,
                               name: funder.name,
-                              ...(funder.title_l10n && { title: funder.title_l10n }),
+                              ...(funder.title_l10n && {
+                                title: funder.title_l10n,
+                              }),
                               ...(funder.pid && { pid: funder.pid }),
-                              ...(funder.country && { country: funder.country }),
+                              ...(funder.country && {
+                                country: funder.country,
+                              }),
                               ...(funder.identifiers && {
                                 identifiers: funder.identifiers,
                               }),
@@ -592,7 +657,8 @@ class CommunityProfileForm extends Component {
                     <CustomFields
                       config={customFields.ui}
                       templateLoaders={[
-                        (widget) => import(`@templates/custom_fields/${widget}.js`),
+                        (widget) =>
+                          import(`@templates/custom_fields/${widget}.js`),
                         (widget) => import(`react-invenio-forms`),
                       ]}
                       fieldPathPrefix="custom_fields"
