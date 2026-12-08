@@ -13,7 +13,7 @@ import { Button, Grid, Icon, Popup, Header } from "semantic-ui-react";
 import PropTypes from "prop-types";
 import OrganizationsList from "../../organizations/OrganizationsList";
 
-export const CommunityItemMobile = ({ result, index }) => {
+export const CommunityItemMobile = ({ result, index, fallbackLogo }) => {
   const communityType = result.ui?.type?.title_l10n;
   const canUpdate = result.ui.permissions.can_update;
   let resultHref = result.links.self_html;
@@ -38,6 +38,7 @@ export const CommunityItemMobile = ({ result, index }) => {
             <Image
               wrapped
               src={result.links.logo}
+              fallbackSrc={fallbackLogo}
               size="mini"
               className="community-image rel-mr-1"
               alt=""
@@ -136,6 +137,7 @@ export const CommunityItemMobile = ({ result, index }) => {
 };
 
 CommunityItemMobile.propTypes = {
+  fallbackLogo: PropTypes.string,
   result: PropTypes.object.isRequired,
   index: PropTypes.string,
 };
