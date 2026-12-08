@@ -386,9 +386,30 @@ def create_ui_blueprint(app):
                 id_=community_id,
             )
         except LogoNotFoundError:
-            return url_for("static", filename="images/square-placeholder.png")
+            return person_institution_logo(community_id) or url_for(
+                "static", filename="images/square-placeholder.png"
+            )
 
         return logo_link
+
+    def person_institution_logo(community_id):
+        """Ulysseus: a person without a logo gets the static picture of their institution.
+
+        COMMUNITIES_PERSON_INSTITUTION_LOGOS maps the profile's university code to a static
+        path. The profile is read with the visitor's identity: a profile they cannot see
+        gives no institution, so the generic placeholder.
+        """
+        logos = current_app.config.get("COMMUNITIES_PERSON_INSTITUTION_LOGOS") or {}
+        if not logos:
+            return None
+        try:
+            community = current_communities.service.read(g.identity, community_id).to_dict()
+        except Exception:
+            return None
+        if community.get("metadata", {}).get("type", {}).get("id") != "person":
+            return None
+        university = (community.get("user_profile") or {}).get("profile", {}).get("university")
+        return logos.get(university)
 
     @blueprint.app_context_processor
     def processor_for_member_button():
