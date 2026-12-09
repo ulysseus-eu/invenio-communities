@@ -52,6 +52,7 @@ gender = TermsFacet(
     value_labels={
         "m": _("Male"),
         "f": _("Female"),
+        "nb": _("Non binary"),
         "nts": _("Not shared"),
     },
 )
