@@ -23,7 +23,7 @@ if (userCommunitiesContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={["/api/user/", communityTypeUserCommunities.getApi(), "?q=&sort=newest&page=1&size=1"].join("")}
-      emptyMessage={"You are not a member of any "+communityTypeUserCommunities.getSingular()+"."}
+      emptyMessage={i18next.t("You are not a member of any {{- type}}.", { type: communityTypeUserCommunities.getLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,
@@ -36,7 +36,7 @@ if (userOrganizationsContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={["/api/user/", communityTypeUserCommunities.getApi(), "?q=&sort=newest&page=1&size=1"].join("")}
-      emptyMessage={"You are not a member of any "+communityTypeUserCommunities.getSingular()+"."}
+      emptyMessage={i18next.t("You are not a member of any {{- type}}.", { type: communityTypeUserCommunities.getLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,
@@ -49,7 +49,7 @@ if (userPersonsContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={["/api/user/", communityTypeUserCommunities.getApi(), "?q=&sort=newest&page=1&size=1"].join("")}
-      emptyMessage={"You are not a member of any "+communityTypeUserCommunities.getSingular()+"."}
+      emptyMessage={i18next.t("You are not a member of any {{- type}}.", { type: communityTypeUserCommunities.getLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,
@@ -62,7 +62,7 @@ if (newCommunitiesContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={"/api/"+communityTypeNewCommunities.getApi()+"?q=&sort=newest&page=1&size=1"}
-      emptyMessage={i18next.t("There are no new " + communityTypeNewCommunities.getPlural() + ".")}
+      emptyMessage={i18next.t("There are no new {{- types}}.", { types: communityTypeNewCommunities.getPluralLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,
@@ -75,7 +75,7 @@ if (newOrganizationsContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={"/api/"+communityTypeNewCommunities.getApi()+"?q=&sort=newest&page=1&size=1"}
-      emptyMessage={"There are no new " + communityTypeNewCommunities.getPlural() + "."}
+      emptyMessage={i18next.t("There are no new {{- types}}.", { types: communityTypeNewCommunities.getPluralLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,
@@ -88,7 +88,7 @@ if (newPersonsContainer) {
   ReactDOM.render(
     <CommunitiesCardGroup
       fetchDataUrl={"/api/"+communityTypeNewCommunities.getApi()+"?q=&sort=newest&page=1&size=1"}
-      emptyMessage={"There are no new " + communityTypeNewCommunities.getPlural() + "."}
+      emptyMessage={i18next.t("There are no new {{- types}}.", { types: communityTypeNewCommunities.getPluralLabel() })}
       defaultLogo="/static/images/square-placeholder.png"
       itemsPerRow={1}
     />,

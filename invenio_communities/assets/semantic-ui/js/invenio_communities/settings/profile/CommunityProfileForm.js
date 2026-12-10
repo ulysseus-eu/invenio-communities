@@ -391,6 +391,9 @@ class CommunityProfileForm extends Component {
     const isOrganization =
       community.metadata.type?.id === CommunityType.organization;
     const shallDisplayType = !(isPerson || isOrganization);
+    // Custom fields are the R&I group fact sheet (invenio.cfg): R&I groups only
+    const isRAndIGroup =
+      community.metadata.type?.id === CommunityType.rAndIGroup;
     return (
       <Formik
         initialValues={this.getInitialValues(community)}
@@ -653,7 +656,7 @@ class CommunityProfileForm extends Component {
                     </AccordionField>
                   </Overridable>
 
-                  {!_isEmpty(customFields.ui) && (
+                  {isRAndIGroup && !_isEmpty(customFields.ui) && (
                     <CustomFields
                       config={customFields.ui}
                       templateLoaders={[

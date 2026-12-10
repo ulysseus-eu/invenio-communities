@@ -9,6 +9,7 @@ import Overridable from "react-overridable";
 import { Button, Modal } from "semantic-ui-react";
 import { ErrorMessage } from "./ErrorMessage";
 import { ModalContext } from "./modal_manager";
+import { pageCommunityType } from "../../community/utils";
 
 export const modalModeEnum = {
   leave: 1,
@@ -29,21 +30,24 @@ class RemoveMemberModal extends Component {
 
   getContentMap = () => {
     const { member } = this.context;
+    const communityType = pageCommunityType();
+    const type = communityType.getLabel();
 
     return {
       [modalModeEnum.leave]: {
-        headerText: i18next.t("Leave community"),
-        bodyText: i18next.t("You are about to leave this community."),
+        headerText: i18next.t("Leave {{- type}}", { type }),
+        bodyText: i18next.t("You are about to leave this {{- type}}.", { type }),
         buttonText: i18next.t("Leave"),
         buttonIcon: "log out",
       },
       [modalModeEnum.remove]: {
         headerText: i18next.t("Remove user"),
         bodyText: member
-          ? i18next.t("You are about to remove {{name}} from this community.", {
+          ? i18next.t("You are about to remove {{name}} from this {{- type}}.", {
+              type,
               name: member.name,
             })
-          : i18next.t("You are about to remove this user from this community."),
+          : i18next.t("You are about to remove this user from this {{- type}}.", { type }),
         buttonText: i18next.t("Remove"),
         buttonIcon: "user delete",
       },

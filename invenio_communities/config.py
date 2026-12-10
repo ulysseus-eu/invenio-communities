@@ -284,6 +284,12 @@ COMMUNITIES_SEARCH = {
     "sort": ["bestmatch", "newest", "oldest"],
 }
 COMMUNITIES_COMMUNITIES_SEARCH = COMMUNITIES_SEARCH
+
+COMMUNITIES_R_AND_I_GROUPS_SEARCH = {
+    **COMMUNITIES_SEARCH,
+    "facets": [facet for facet in COMMUNITIES_SEARCH["facets"] if facet != "type"],
+}
+"""R&I groups search: the page filters on their type, so no type facet."""
 """Community search configuration (i.e list of communities)"""
 
 COMMUNITIES_PERSONS_SEARCH = {
@@ -544,6 +550,17 @@ COMMUNITIES_ALWAYS_SHOW_CREATE_LINK = False
 COMMUNITIES_SHOW_TYPES_LINK = False
 """Controls visibility of community types in menu when set to True."""
 COMMUNITIES_SHOW_SPECIFIC_TYPES = True
+
+COMMUNITIES_HOME_REDIRECT_BY_TYPE = {
+    "person": "invenio_communities.persons_profile",
+    "organization": "invenio_app_rdm_communities.organizations_detail",
+    "r&i-group": "invenio_communities.communities_about",
+}
+"""Page a non-themed community's home (/communities/<slug>) opens, by type id.
+
+Types not listed open their records. A home URL with query parameters is a
+records search: it always opens the records.
+"""
 
 COMMUNITIES_ALLOW_MEMBERSHIP_REQUESTS = False
 """Feature flag for membership request."""

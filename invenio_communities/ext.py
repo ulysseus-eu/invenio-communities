@@ -200,7 +200,9 @@ def register_menus(app):
     communities.submenu("about").register(
         endpoint="invenio_communities.communities_about",
         text=_("About"),
-        order=60,
+        # First tab: a community's description comes before its records (10,
+        # app-rdm fork) and the themed home (5).
+        order=1,
         visible_when=_has_about_page_content,
         expected_args=["pid_value"],
         **{"icon": "info", "permissions": "can_read"},
@@ -208,32 +210,34 @@ def register_menus(app):
     if show_specific_types:
         """Register persons menu items."""
         persons = current_menu.submenu("persons")
+        # Tab order: Profile (6), Records (10, app-rdm fork), Members, Settings,
+        # Requests. Home (5) and Submit (15), app-rdm fork, show for themed ones only.
 
         persons.submenu("requests").register(
             endpoint="invenio_communities.persons_requests",
             text=_("Requests"),
-            order=2,
+            order=30,
             expected_args=["pid_value"],
             **{"icon": "comments", "permissions": "can_search_requests"}
         )
         persons.submenu("members").register(
             endpoint="invenio_communities.persons_members",
             text=_("Members"),
-            order=3,
+            order=20,
             expected_args=["pid_value"],
             **{"icon": "users", "permissions": "can_members_search_public"}
         )
         persons.submenu("settings").register(
             endpoint="invenio_communities.persons_settings",
             text=_("Settings"),
-            order=4,
+            order=25,
             expected_args=["pid_value"],
             **{"icon": "settings", "permissions": "can_update"}
         )
         persons.submenu("profile").register(
             endpoint="invenio_communities.persons_profile",
             text=_("Profile"),
-            order=5,
+            order=6,
             expected_args=["pid_value"],
             **{"icon": "info", "permissions": True}
         )

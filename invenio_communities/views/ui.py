@@ -21,6 +21,7 @@ from invenio_communities.proxies import current_communities
 
 from ..errors import CommunityDeletedError, LogoNotFoundError
 from ..searchapp import search_app_context
+from ..utils import CommunityType
 from .communities import (
     communities_about,
     communities_curation_policy,
@@ -115,8 +116,17 @@ def _show_create_community_link():
 
 
 def _has_about_page_content():
-    """Function used to check if about page has content."""
-    return request.community.get("metadata",{}).get("page", "") != ""
+    """Show the About tab when it has content, or when it is the type's landing page.
+
+    The landing page comes from COMMUNITIES_HOME_REDIRECT_BY_TYPE: such
+    communities (e.g. R&I groups) always have an About page to show.
+    """
+    metadata = request.community.get("metadata", {})
+    if metadata.get("page", "") != "":
+        return True
+    type_id = (metadata.get("type") or {}).get("id")
+    landing = current_app.config.get("COMMUNITIES_HOME_REDIRECT_BY_TYPE", {})
+    return landing.get(type_id) == "invenio_communities.communities_about"
 
 
 def _has_curation_policy_page_content():
@@ -374,6 +384,22 @@ def create_ui_blueprint(app):
         date = datetime.fromisoformat(value)
         locale_value = current_app.config.get("BABEL_DEFAULT_LOCALE")
         return format_datetime(date, locale=locale_value)
+
+    @blueprint.app_template_filter("community_type_label")
+    def community_type_label(community, capitalized=False):
+        """Display name of a community's type: expert, R&I group, community...
+
+        Takes a community (dict, service result or record) or a type id.
+        """
+        if isinstance(community, str) or community is None:
+            type_id = community
+        else:
+            data = getattr(community, "data", community)
+            type_id = ((data.get("metadata") or {}).get("type") or {}).get("id")
+        community_type = CommunityType(type_id or CommunityType.community)
+        if capitalized:
+            return community_type.get_label_capitalized()
+        return community_type.get_label()
 
     @blueprint.app_template_filter("resolve_community_logo")
     def resolve_community_logo(logo_link, community_id):

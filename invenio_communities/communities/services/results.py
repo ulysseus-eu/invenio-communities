@@ -37,6 +37,18 @@ class CommunityListResult(RecordList):
         self._links_item_tpl = links_item_tpl
         self._expand = expand
 
+    def _hide_unreadable_profile(self, projection, record):
+        """Same rule as CommunityService.read() for a person's profile.
+
+        Only who may read it gets it (profile_visibility in the preferences:
+        restricted -> the person, public -> signed-in users).
+        """
+        profile = (projection.get("user_profile") or {}).get("profile")
+        if profile and not self._service.check_permission(
+            self._identity, "read_profile", record=record
+        ):
+            projection["user_profile"]["profile"] = {}
+
     @property
     def hits(self):
         """Iterator over the hits."""
@@ -61,6 +73,7 @@ class CommunityListResult(RecordList):
                     self._identity, record
                 )
 
+            self._hide_unreadable_profile(projection, record)
             yield projection
 
 
@@ -97,6 +110,7 @@ class CommunityFeaturedList(CommunityListResult):
                     self._identity, record
                 )
 
+            self._hide_unreadable_profile(projection, record)
             yield projection
 
 

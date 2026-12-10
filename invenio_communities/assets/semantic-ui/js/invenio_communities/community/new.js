@@ -37,10 +37,11 @@ const IdentifierField = ({formConfig}) => {
   const helpText = (
     <>
       {i18next.t(
-        "This is your community's unique identifier. You will be able to access your community through the URL:"
+        "This is your {{- type}}'s unique identifier. You will be able to access your {{- type}} through the URL:",
+        { type: communityType.getLabel() }
       )}
       <br />
-      {`${formConfig.SITE_UI_URL}/communities/${values["slug"].toLowerCase()}`}
+      {`${formConfig.SITE_UI_URL}/${communityType.getApi()}/${values["slug"].toLowerCase()}`}
     </>
   );
 
@@ -186,7 +187,7 @@ class CommunityCreateForm extends Component {
               <Grid.Row>
                 <Grid.Column mobile={16} tablet={12} computer={8} textAlign="center">
                   <Header as="h1" className="rel-mt-2">
-                    {i18next.t("Set up your new {{type}}", { type: communityType.getSingular() })}
+                    {i18next.t("Set up your new {{- type}}", { type: communityType.getLabel() })}
                   </Header>
                   <Divider />
                 </Grid.Column>
@@ -207,7 +208,7 @@ class CommunityCreateForm extends Component {
                         <FieldLabel
                           htmlFor="metadata.title"
                           icon="book"
-                          label={i18next.t(communityType.getSingularCapitalized() + " name")}
+                          label={i18next.t("{{- type}} name", { type: communityType.getLabelCapitalized() })}
                         />
                       }
                     />)}
@@ -306,7 +307,7 @@ class CommunityCreateForm extends Component {
                   {canCreateRestricted && (
                     <>
                       <Header
-                        as="h3">{i18next.t(communityType.getSingularCapitalized() + " visibility")}</Header>
+                        as="h3">{i18next.t("{{- type}} visibility", { type: communityType.getLabelCapitalized() })}</Header>
                       {formConfig.access.visibility.map((item) => (
                         <React.Fragment key={item.value}>
                           <RadioField
@@ -342,7 +343,7 @@ class CommunityCreateForm extends Component {
                     onClick={(event) => handleSubmit(event)}
                   >
                     <Icon name="plus" />
-                    {i18next.t("Create " + communityType.getSingular())}
+                    {i18next.t("Create {{- type}}", { type: communityType.getLabel() })}
                   </Button>
                 </Grid.Column>
               </Grid.Row>

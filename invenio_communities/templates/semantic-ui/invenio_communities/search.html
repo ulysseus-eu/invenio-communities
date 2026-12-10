@@ -5,7 +5,7 @@
 
 {% extends "invenio_communities/base.html" %}
 
-{%- set title = _("Search "+community_type.get_plural(for_ui=True)) -%}
+{%- set title = _("Search %(types)s", types=community_type.get_plural_label() | safe) -%}
 
 {%- block javascript %}
     {{ super() }}
@@ -15,26 +15,29 @@
 {%- block page_body %}
 <div class="ui container fluid page-subheader-outer compact ml-0-mobile mr-0-mobile">
   <div class="ui container community-search page-subheader flex align-items-center justify-space-between">
-    <h1 class="ui large header m-0">{{_(community_type.get_plural_capitalized(for_ui=True))}}</h1>
+    <h1 class="ui large header m-0">{{ community_type.get_plural_label_capitalized() }}</h1>
     {%- block new_community_button %}
     {% if permissions.can_create %}
-      <a class="ui button positive left labeled icon m-0" href="{{ config.COMMUNITIES_ROUTES['new'] }}">
+      {#- Per-type creation page (/persons/new); R&I groups use the plain community form,
+          which does not set their type, hence "New community" there. #}
+      <a class="ui button positive left labeled icon m-0" href="{{ config.COMMUNITIES_ROUTES['new'+community_type.get_plural_with_prefix_or_empty(prefix='_')] }}">
         <i class="plus icon" aria-hidden="true"></i>
-        {{ _('New '+community_type.get_singular(for_ui=True)) }}
+        {{ _('New %(type)s', type=community_type.get_singular(for_ui=True)) }}
       </a>
     {% endif %}
     {%- endblock new_community_button %}
   </div>
 </div>
 {% if initialQueryState is defined %}
-    {% set overrides = {"communityType": community_type.get_singular(), "initialQueryState": initialQueryState } %}
+    {% set overrides = {"communityType": community_type.community_type, "initialQueryState": initialQueryState } %}
 {% else %}
-    {% set overrides = {"communityType": community_type.get_singular() } %}
+    {% set overrides = {"communityType": community_type.community_type } %}
 {% endif %}
 <div id="communities-search" class="rel-mt-2"
+    data-community-type='{{ community_type.community_type }}'
     data-invenio-search-config='{{
     search_app_communities_config(
-        config_name="COMMUNITIES_"+community_type.get_plural().upper()+"_SEARCH",
+        config_name=community_type.get_search_config_name(),
         app_id="InvenioCommunities.Search",
         endpoint="/api/"+community_type.get_plural(),
         overrides=overrides

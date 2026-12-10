@@ -23,22 +23,31 @@ from .decorators import pass_community
 from .template_loader import CommunityThemeChoiceJinjaLoader
 from ..utils import CommunityType
 
-VISIBILITY_FIELDS = [
-    {
-        "text": _("Public"),
-        "value": "public",
-        "icon": "group",
-        "helpText": _(
-            "Your community or person is publicly accessible" " and shows up in search results."
-        ),
-    },
-    {
-        "text": _("Restricted"),
-        "value": "restricted",
-        "icon": "lock",
-        "helpText": _("Your community or person is restricted to users" " with access."),
-    },
-]
+def visibility_fields(community_type=None):
+    """Visibility options, worded for the type: "Your expert is publicly accessible..."."""
+    label = (community_type or CommunityType()).get_label()
+    return [
+        {
+            "text": _("Public"),
+            "value": "public",
+            "icon": "group",
+            "helpText": _(
+                "Your %(type)s is publicly accessible and shows up in search results.",
+                type=label,
+            ),
+        },
+        {
+            "text": _("Restricted"),
+            "value": "restricted",
+            "icon": "lock",
+            "helpText": _(
+                "Your %(type)s is restricted to users with access.", type=label
+            ),
+        },
+    ]
+
+
+VISIBILITY_FIELDS = visibility_fields()
 
 MEMBERS_VISIBILITY_FIELDS = [
     {
@@ -242,8 +251,8 @@ def r_and_i_groups_search():
     return render_template(
         "invenio_communities/search.html",
         permissions=dict(can_create=can_create),
-        community_type=CommunityType(),
-        initialQueryState={"page": 1,"size": 10,"sortBy": "newest","filters": [["type", "r&i-group"]]}
+        community_type=CommunityType(CommunityType.r_and_i_group),
+        initialQueryState={"page": 1,"size": 10,"sortBy": "newest","filters": [["type", CommunityType.r_and_i_group]]}
     )
 
 
@@ -323,7 +332,7 @@ def communities_new(community_type=CommunityType(CommunityType.community)):
         "invenio_communities/new.html",
         form_config=dict(
             access=dict(
-                visibility=VISIBILITY_FIELDS,
+                visibility=visibility_fields(community_type),
             ),
             SITE_UI_URL=current_app.config["SITE_UI_URL"],
             community_type=community_type.community_type,
@@ -460,7 +469,12 @@ def communities_settings_privileges(pid_value, community, community_ui):
         community=community,
         form_config=dict(
             access=dict(
-                visibility=VISIBILITY_FIELDS,
+                visibility=visibility_fields(
+                    CommunityType(
+                        ((community_ui.get("metadata") or {}).get("type") or {}).get("id")
+                        or CommunityType.community
+                    )
+                ),
                 members_visibility=MEMBERS_VISIBILITY_FIELDS,
                 member_policy=member_policy,
             ),

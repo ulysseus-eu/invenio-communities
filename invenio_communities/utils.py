@@ -114,6 +114,18 @@ class CommunityType:
     expert = "expert"
     community = "community"
     organization = "organization"
+    r_and_i_group = "r&i-group"
+    # Names shown to users, by type id. R&I groups are plain communities for
+    # the API and routes (get_singular/get_plural fall back to "community"),
+    # so they only appear here; other vocabulary types (project, topic,
+    # event) show as "community".
+    labels = {
+            person: ("expert", "experts"),
+            expert: ("expert", "experts"),
+            community: ("community", "communities"),
+            organization: ("organization", "organizations"),
+            r_and_i_group: ("R&I group", "R&I groups"),
+        }
     singulars = {
             person: person,
             expert: expert,
@@ -149,11 +161,34 @@ class CommunityType:
     def get_plural_capitalized(self, for_ui=False):
         return self.get_plural(for_ui).capitalize()
 
+    def get_label(self):
+        """Display name, e.g. "expert", "R&I group" (lowercase except acronyms)."""
+        return self.labels.get(self.community_type, self.labels[self.community])[0]
+
+    def get_plural_label(self):
+        return self.labels.get(self.community_type, self.labels[self.community])[1]
+
+    def get_label_capitalized(self):
+        label = self.get_label()
+        return label[:1].upper() + label[1:]
+
+    def get_plural_label_capitalized(self):
+        label = self.get_plural_label()
+        return label[:1].upper() + label[1:]
+
+    def get_search_config_name(self):
+        """Search page configuration, e.g. COMMUNITIES_PERSONS_SEARCH."""
+        if self.community_type == self.r_and_i_group:
+            return "COMMUNITIES_R_AND_I_GROUPS_SEARCH"
+        return "COMMUNITIES_" + self.get_plural().upper() + "_SEARCH"
+
+    # Route suffixes ("_persons"): empty for every type served by the plain
+    # communities routes, R&I groups and other vocabulary types included.
     def get_singular_with_prefix_or_empty(self,prefix='', for_ui=False):
-        return prefix+self.get_singular(for_ui) if self.community_type != self.community else ""
+        return prefix+self.get_singular(for_ui) if self.get_singular() != self.community else ""
 
     def get_plural_with_prefix_or_empty(self,prefix='', for_ui=False):
-        return prefix+self.get_plural(for_ui) if self.community_type != self.community else ""
+        return prefix+self.get_plural(for_ui) if self.get_singular() != self.community else ""
 
 
 def humanize_byte_size(size):

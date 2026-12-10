@@ -10,12 +10,14 @@ import React, { Component } from "react";
 import { Image, InvenioPopup } from "react-invenio-forms";
 import Overridable from "react-overridable";
 import { Button, Grid, Header, Item, Icon } from "semantic-ui-react";
+import { CommunityType } from "../utils";
 
 class CarouselItem extends Component {
   render() {
     const { community, defaultLogo, className, showUploadBtn, canSubmitRecord } =
       this.props;
     let resultHref = community.links.self_html;
+    const type = new CommunityType(community.metadata.type?.id).getLabel();
 
     return (
       <Overridable
@@ -65,10 +67,12 @@ class CarouselItem extends Component {
                           />
                         }
                         ariaLabel={i18next.t(
-                          "Submission to this community is only allowed to community members."
+                          "Submission to this {{- type}} is only allowed to community members.",
+                          { type }
                         )}
                         content={i18next.t(
-                          "Submission to this community is only allowed to community members."
+                          "Submission to this {{- type}} is only allowed to community members.",
+                          { type }
                         )}
                       />
                     )}

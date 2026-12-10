@@ -34,6 +34,7 @@
     <div id="community-members-search-root"
       data-invenio-search-config='{{ search_app_communities_members_config(app_id=app_id, endpoint=search_endpoint) | tojson }}'
       data-community='{{ community_ui | tojson }}'
+      data-community-type='{{ ((community_ui.metadata or {}).type or {}).id or "" }}'
       data-communities-all-roles='{{ config.COMMUNITIES_ROLES | tojson }}'
       data-communities-roles-can-update='{{ roles_can_update | tojson }}'
       data-groups-enabled='{{ config.USERS_RESOURCES_GROUPS_ENABLED | tojson }}'

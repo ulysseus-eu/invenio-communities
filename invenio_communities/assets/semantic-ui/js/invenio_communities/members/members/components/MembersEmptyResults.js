@@ -8,6 +8,7 @@ import { Button, Header, Icon, Segment } from "semantic-ui-react";
 import { withState } from "react-searchkit";
 import { i18next } from "@translations/invenio_communities/i18next";
 import PropTypes from "prop-types";
+import { pageCommunityType } from "../../../community/utils";
 
 class MembersEmptyResults extends Component {
   render() {
@@ -27,7 +28,10 @@ class MembersEmptyResults extends Component {
       <Segment placeholder textAlign="center">
         <Header icon>
           <Icon name={isEmptyPage ? "users" : "search"} />
-          {isEmptyPage && i18next.t("This community has no public members.")}
+          {isEmptyPage &&
+            i18next.t("This {{- type}} has no public members.", {
+              type: pageCommunityType().getLabel(),
+            })}
           {isEmptyPageAfterSearch && i18next.t("No matching members found.")}
         </Header>
         {queryString && (

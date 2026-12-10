@@ -4,6 +4,7 @@
  */
 
 import { i18next } from "@translations/invenio_communities/i18next";
+import { CommunityType } from "../utils";
 import React from "react";
 import PropTypes from "prop-types";
 import _truncate from "lodash/truncate";
@@ -23,6 +24,7 @@ export const CommunityCompactItemComputer = ({
   recordRequests,
 }) => {
   const { metadata, ui, links, access, id } = result;
+  const type = new CommunityType(metadata.type?.id).getLabel();
   const viewComments = id in recordRequests;
   return (
     <Item
@@ -51,7 +53,7 @@ export const CommunityCompactItemComputer = ({
               {result.parent && (
                 <p className="ml-5 display-inline-block">
                   <Popup
-                    content="Verified community"
+                    content={i18next.t("Verified {{- type}}", { type })}
                     trigger={
                       <Icon size="small" color="green" name="check circle outline" />
                     }
@@ -109,7 +111,8 @@ export const CommunityCompactItemComputer = ({
                 trigger={<Icon name="paper plane outline neutral" size="large" />}
                 ariaLabel={i18next.t("Submission information")}
                 content={i18next.t(
-                  "Submission to this community does not require review, and will be published immediately."
+                  "Submission to this {{- type}} does not require review, and will be published immediately.",
+                  { type }
                 )}
               />
             )}

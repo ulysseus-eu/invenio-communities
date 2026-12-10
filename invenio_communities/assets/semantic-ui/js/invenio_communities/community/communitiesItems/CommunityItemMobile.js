@@ -5,6 +5,7 @@
  */
 
 import { i18next } from "@translations/invenio_communities/i18next";
+import { CommunityType } from "../utils";
 import { CommunityTypeLabel } from "../labels";
 import { RestrictedLabel } from "../labels";
 import React from "react";
@@ -13,10 +14,20 @@ import { Button, Grid, Icon, Popup, Header } from "semantic-ui-react";
 import PropTypes from "prop-types";
 import OrganizationsList from "../../organizations/OrganizationsList";
 
-export const CommunityItemMobile = ({ result, index, fallbackLogo }) => {
-  const communityType = result.ui?.type?.title_l10n;
+export const CommunityItemMobile = ({
+  result,
+  index,
+  fallbackLogo,
+  university,
+  hideType,
+}) => {
+  // Persons show their university instead of their type ("Person"); hideType: the
+  // page lists only this type (R&I groups search)
+  const isPerson = result.metadata?.type?.id === CommunityType.person;
+  const communityType = isPerson || hideType ? undefined : result.ui?.type?.title_l10n;
   const canUpdate = result.ui.permissions.can_update;
   let resultHref = result.links.self_html;
+  const typeLabel = new CommunityType(result.metadata.type?.id).getLabel();
 
   return (
     <Grid className="mobile only item community-item">
@@ -50,7 +61,7 @@ export const CommunityItemMobile = ({ result, index, fallbackLogo }) => {
                 {result.parent && (
                   <p className="ml-5 display-inline-block">
                     <Popup
-                      content="Verified community"
+                      content={i18next.t("Verified {{- type}}", { type: typeLabel })}
                       trigger={
                         <Icon size="small" color="green" name="check circle outline" />
                       }
@@ -101,13 +112,23 @@ export const CommunityItemMobile = ({ result, index, fallbackLogo }) => {
         </div>
       )}
 
-      {(communityType || result.metadata.website || result.metadata.organizations) && (
+      {(communityType ||
+        university ||
+        result.metadata.website ||
+        result.metadata.organizations) && (
         <Grid.Row className="pt-0">
           <Grid.Column width={16} verticalAlign="bottom" className="pl-0 pr-0">
             <div className="text size small text-muted">
               {communityType && (
                 <div className="mb-5">
                   <CommunityTypeLabel transparent type={communityType} />
+                </div>
+              )}
+
+              {university && (
+                <div className="rel-mr-1 mb-5">
+                  <Icon name="university" />
+                  {university}
                 </div>
               )}
 
@@ -138,6 +159,8 @@ export const CommunityItemMobile = ({ result, index, fallbackLogo }) => {
 
 CommunityItemMobile.propTypes = {
   fallbackLogo: PropTypes.string,
+  university: PropTypes.string,
+  hideType: PropTypes.bool,
   result: PropTypes.object.isRequired,
   index: PropTypes.string,
 };

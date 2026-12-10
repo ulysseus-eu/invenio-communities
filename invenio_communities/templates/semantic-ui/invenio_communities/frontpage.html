@@ -6,7 +6,7 @@
 
 {% extends "invenio_communities/base.html" %}
 
-{%- set title = _(community_type.get_plural_capitalized()) -%}
+{%- set title = community_type.get_plural_label_capitalized() -%}
 
 {%- block javascript %}
   {{ super() }}
@@ -18,7 +18,7 @@
   <div class="ui container centered grid page-subheader rel-pt-1">
     <div class="centered one column row">
       <h1 class="ui header">
-        {{_(community_type.get_plural_capitalized())}}
+        {{ community_type.get_plural_label_capitalized() }}
       </h1>
     </div>
     <div class="one column row">
@@ -34,10 +34,10 @@
         <form action="{{ url_for('invenio_communities.'+community_type.get_plural()+'_search') }}" class="ui form">
           <div class="ui fluid action input">
             <input
-              aria-label="{{ _('Search '+community_type.get_plural()) }}"
+              aria-label="{{ _('Search %(types)s', types=community_type.get_plural_label() | safe) }}"
               class="form-control"
               name="q"
-              placeholder="{{ _('Search '+community_type.get_plural()) }}"
+              placeholder="{{ _('Search %(types)s', types=community_type.get_plural_label() | safe) }}"
               type="text"
             >
             <button
@@ -54,7 +54,7 @@
         <div class="three wide mobile five wide tablet three wide computer stretched column">
           <a class="ui icon left labeled positive button" href="{{ config.COMMUNITIES_ROUTES['new'+community_type.get_plural_with_prefix_or_empty(prefix='_')] }}" role="button">
             <i class="icon plus"></i>
-            {{_('New '+community_type.get_singular())}}
+            {{ _('New %(type)s', type=community_type.get_label() | safe) }}
           </a>
         </div>
       {% endif %}

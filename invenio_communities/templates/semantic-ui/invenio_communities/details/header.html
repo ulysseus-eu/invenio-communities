@@ -149,7 +149,7 @@
             href="{{ url_for('administration.communities', q='slug:'+community_ui['slug']) }}"
             class="ui button labeled icon rel-mt-1">
             <i class="cog icon" aria-hidden="true"></i>
-            {{ _("Manage community") }}
+            {{ _("Manage %(type)s", type=(community_ui | community_type_label) | safe) }}
           </a>
         {% endif %}
       </div>
