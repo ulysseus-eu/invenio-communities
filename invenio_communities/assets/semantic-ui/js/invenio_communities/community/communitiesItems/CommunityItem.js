@@ -8,7 +8,7 @@ import PropTypes from "prop-types";
 
 import { CommunityItemComputer } from "./CommunityItemComputer";
 import { CommunityItemMobile } from "./CommunityItemMobile";
-import { pageCommunityTypeId } from "../utils";
+import { CommunityType, pageCommunityTypeId, rAndIGroupLabels } from "../utils";
 
 // Ulysseus: a person shows their institution (name, and its picture when they have
 // no logo). Only present when the viewer may read the profile: the API leaves the
@@ -17,35 +17,35 @@ import { pageCommunityTypeId } from "../utils";
 // keep both in step.
 const INSTITUTIONS = {
   USE: {
-    name: "University of Seville (USE)",
+    name: "Universidad de Sevilla",
     logo: "/static/images/frontpage/logo-institution/institution-sevilla.svg",
   },
   UNIGE: {
-    name: "University of Genoa (UniGe)",
+    name: "Università di Genova",
     logo: "/static/images/frontpage/logo-institution/institution-genoa.svg",
   },
   UNICA: {
-    name: "Université Côte d’Azur (UniCA)",
+    name: "Université Côte d’Azur",
     logo: "/static/images/frontpage/logo-institution/institution-unica.svg",
   },
   TUKE: {
-    name: "Technical University of Košice (TUKE)",
+    name: "Technical University of Košice",
     logo: "/static/images/frontpage/logo-institution/institution-kosice.svg",
   },
   MCI: {
-    name: "Management Centre Innsbruck (MCI)",
+    name: "MCI | The Entrepreneurial School",
     logo: "/static/images/frontpage/logo-institution/institution-mci.svg",
   },
   HH: {
-    name: "Haaga-Helia University of Applied Sciences (HH)",
+    name: "Haaga-Helia University of Applied Sciences",
     logo: "/static/images/frontpage/logo-institution/institution-haaga-helia.svg",
   },
   UM: {
-    name: "University of Münster (UM)",
+    name: "Universität Münster",
     logo: "/static/images/frontpage/logo-institution/institution-unims.svg",
   },
   UCG: {
-    name: "University of Montenegro (UCG)",
+    name: "University of Montenegro",
     logo: "/static/images/frontpage/logo-institution/institution-montenegro.svg",
   },
 };
@@ -59,18 +59,32 @@ export function CommunityItem({ result }) {
     result.metadata?.type?.id === "person"
       ? INSTITUTIONS[result.user_profile?.profile?.university]
       : undefined;
+  // Ulysseus: an R&I group shows its type and thematic cluster (custom fields)
+  let group;
+  if (result.metadata?.type?.id === CommunityType.rAndIGroup) {
+    const fields = result.custom_fields || {};
+    const labels = rAndIGroupLabels();
+    const cluster = fields["ulysseus:rig_cluster"];
+    const type = fields["ulysseus:rig_type"];
+    group = {
+      cluster: cluster ? labels.clusters?.[cluster] || cluster : undefined,
+      type: type ? labels.types?.[type] || type : undefined,
+    };
+  }
   return (
     <>
       <CommunityItemComputer
         result={result}
         fallbackLogo={institution?.logo}
         university={institution?.name}
+        group={group}
         hideType={hideType}
       />
       <CommunityItemMobile
         result={result}
         fallbackLogo={institution?.logo}
         university={institution?.name}
+        group={group}
         hideType={hideType}
       />
     </>

@@ -43,6 +43,8 @@
         overrides=overrides
         ) | tojson }}'
     data-permissions='{{ permissions | tojson }}'
+    {#- Ulysseus: labels of an R&I group's cluster and type, shown on each item (open-science-repo invenio.cfg) #}
+    data-r-and-i-group-labels='{{ {"clusters": config.get("ULYSSEUS_RIG_CLUSTERS", {}), "types": config.get("ULYSSEUS_RIG_TYPES", {})} | tojson }}'
     >
 </div>
 {%- endblock page_body %}

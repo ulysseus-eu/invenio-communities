@@ -151,6 +151,17 @@ export function pageCommunityType() {
  * Raw type id of the page (e.g. "r&i-group" on the R&I groups search), or
  * undefined when the page sets none.
  */
+export function rAndIGroupLabels() {
+  // Ulysseus: labels of the R&I group clusters and types, by stored value, as the search
+  // page gives them (search.html, from ULYSSEUS_RIG_CLUSTERS and ULYSSEUS_RIG_TYPES).
+  const element = document.querySelector("[data-r-and-i-group-labels]");
+  try {
+    return JSON.parse(element?.dataset.rAndIGroupLabels || "{}");
+  } catch {
+    return {};
+  }
+}
+
 export function pageCommunityTypeId() {
   const element = document.querySelector("[data-community-type]");
   return element?.dataset.communityType || undefined;

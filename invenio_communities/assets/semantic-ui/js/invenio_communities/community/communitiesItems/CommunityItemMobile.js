@@ -19,6 +19,7 @@ export const CommunityItemMobile = ({
   index,
   fallbackLogo,
   university,
+  group,
   hideType,
 }) => {
   // Persons show their university instead of their type ("Person"); hideType: the
@@ -114,6 +115,8 @@ export const CommunityItemMobile = ({
 
       {(communityType ||
         university ||
+        group?.type ||
+        group?.cluster ||
         result.metadata.website ||
         result.metadata.organizations) && (
         <Grid.Row className="pt-0">
@@ -122,6 +125,20 @@ export const CommunityItemMobile = ({
               {communityType && (
                 <div className="mb-5">
                   <CommunityTypeLabel transparent type={communityType} />
+                </div>
+              )}
+
+              {group?.type && (
+                <div className="rel-mr-1 mb-5">
+                  <Icon name="users" />
+                  {group.type}
+                </div>
+              )}
+
+              {group?.cluster && (
+                <div className="rel-mr-1 mb-5">
+                  <Icon name="sitemap" />
+                  {group.cluster}
                 </div>
               )}
 
@@ -160,6 +177,7 @@ export const CommunityItemMobile = ({
 CommunityItemMobile.propTypes = {
   fallbackLogo: PropTypes.string,
   university: PropTypes.string,
+  group: PropTypes.shape({ type: PropTypes.string, cluster: PropTypes.string }),
   hideType: PropTypes.bool,
   result: PropTypes.object.isRequired,
   index: PropTypes.string,

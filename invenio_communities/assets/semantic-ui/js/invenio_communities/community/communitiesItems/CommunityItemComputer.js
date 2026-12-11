@@ -15,7 +15,7 @@ import OrganizationsList from "../../organizations/OrganizationsList";
 import { capitalizeFirstLetter } from "../utils";
 import { CommunityType } from "../utils";
 
-export const CommunityItemComputer = ({ result, fallbackLogo, university, hideType }) => {
+export const CommunityItemComputer = ({ result, fallbackLogo, university, group, hideType }) => {
   // Persons show their university instead of their type ("Person"); hideType: the
   // page lists only this type (R&I groups search)
   const isPerson = result.metadata?.type?.id === CommunityType.person;
@@ -79,11 +79,27 @@ export const CommunityItemComputer = ({ result, fallbackLogo, university, hideTy
 
             {(communityType ||
               university ||
+              group?.type ||
+              group?.cluster ||
               result.metadata.website ||
               result.metadata.organizations) && (
               <div className="flex align-items-center wrap mt-5 text size small text-muted">
                 {communityType && (
                   <CommunityTypeLabel transparent type={communityType}/>
+                )}
+
+                {group?.type && (
+                  <div className="rel-mr-1">
+                    <Icon name="users" />
+                    {group.type}
+                  </div>
+                )}
+
+                {group?.cluster && (
+                  <div className="rel-mr-1">
+                    <Icon name="sitemap" />
+                    {group.cluster}
+                  </div>
                 )}
 
                 {university && (
@@ -148,6 +164,7 @@ export const CommunityItemComputer = ({ result, fallbackLogo, university, hideTy
 CommunityItemComputer.propTypes = {
   fallbackLogo: PropTypes.string,
   university: PropTypes.string,
+  group: PropTypes.shape({ type: PropTypes.string, cluster: PropTypes.string }),
   hideType: PropTypes.bool,
   result: PropTypes.object.isRequired,
 };
