@@ -31,6 +31,7 @@ class MemberResource(RecordResource):
             route("POST", routes["invitations"], self.invite),
             route("PUT", routes["invitations"], self.update_invitations),
             route("GET", routes["invitations"], self.search_invitations),
+            route("POST", routes["invitation_resend"], self.resend_invitation),
             route("POST", routes["membership_requests"], self.request_membership),
             route(
                 "GET", routes["membership_requests"], self.search_membership_requests
@@ -131,6 +132,16 @@ class MemberResource(RecordResource):
             resource_requestctx.data,
         )
         return "", 204
+
+    @request_view_args
+    def resend_invitation(self):
+        """Resend an open invitation, or invite again after it expired."""
+        request_id = self.service.resend_invitation(
+            g.identity,
+            resource_requestctx.view_args["pid_value"],
+            resource_requestctx.view_args["request_id"],
+        )
+        return {"id": request_id}, 200
 
     @request_view_args
     @request_data

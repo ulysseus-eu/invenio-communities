@@ -250,11 +250,20 @@ class InvitationDumpSchema(MemberDumpSchema):
         """Get permission."""
         # Only owners and managers can list invitations, and thus only the
         # request status is necessary to determine if the identity can cancel.
-        is_open = obj["request"]["status"] == "submitted"
+        status = obj["request"]["status"]
+        is_open = status == "submitted"
         permission_check = context_schema.get()["field_permission_check"]
 
         return {
             "can_cancel": is_open,
+            # open: resend; expired: invite again (see resend_invitation())
+            "can_resend": status in ("submitted", "expired")
+            and permission_check(
+                "members_invite",
+                community_id=obj.community_id,
+                role=obj.role,
+                member_types={"user"},
+            ),
             "can_update_role": is_open
             and permission_check(
                 "members_update",

@@ -24,6 +24,7 @@ from invenio_records_resources.services.uow import (
 )
 from invenio_requests import current_events_service, current_requests_service
 from invenio_requests.customizations.event_types import CommentEventType
+from invenio_requests.records.api import Request
 from invenio_search.engine import dsl
 from kombu import Queue
 from marshmallow import ValidationError
@@ -806,6 +807,69 @@ class MemberService(RecordService):
         # ensure index is refreshed to search for newly added members
         uow.register(IndexRefreshOp(indexer=self.indexer))
         return ret
+
+    @unit_of_work()
+    def resend_invitation(self, identity, community_id, request_id, uow=None):
+        """Send an invitation again, open or expired, with the same role.
+
+        - Open: the same request gets a new expiry date and the invited user
+          is notified again.
+        - Expired: a new invitation is made, as ``invite()`` would.
+
+        Declined, cancelled and accepted invitations cannot be sent again.
+        The caller needs the permission to invite a member with that role.
+
+        Returns the id of the invitation request: the same one, or the new one.
+        """
+        community = self.community_cls.get_record(community_id)
+        request = Request.get_record(request_id)
+        if (
+            request.type.type_id != CommunityInvitation.type_id
+            or request.topic.reference_dict.get("community") != str(community.id)
+        ):
+            raise ValidationError(_("Not an invitation to this community."))
+
+        if request.status == "expired":
+            invitation = self.archive_cls.model_cls.query.filter_by(
+                request_id=request.id
+            ).one()
+            data = {
+                "members": [{"type": "user", "id": str(invitation.user_id)}],
+                "role": invitation.role,
+            }
+            self.invite(identity, community_id, data, uow=uow)
+            return str(
+                self.record_cls.get_pending_request_id(invitation.user_id, community.id)
+            )
+
+        if request.status != "submitted":
+            raise ValidationError(_("Only open or expired invitations can be resent."))
+
+        member = self.record_cls.get_member_by_request(request.id)
+        self.require_permission(
+            identity,
+            "members_invite",
+            record=community,
+            role=member.role,
+            member_types={"user"},
+        )
+        request.expires_at = invite_expires_at()
+        uow.register(
+            RecordCommitOp(
+                request, indexer=current_requests_service.indexer, index_refresh=True
+            )
+        )
+        uow.register(
+            NotificationOp(
+                CommunityInvitationSubmittedNotificationBuilder.build(
+                    request=request,
+                    # explicit string conversion to get the value of LazyText
+                    role=str(current_roles[member.role].title),
+                    message=None,
+                )
+            )
+        )
+        return str(request.id)
 
     @property
     def invitation_dump_schema(self):

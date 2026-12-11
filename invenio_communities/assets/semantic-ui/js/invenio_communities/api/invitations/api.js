@@ -49,6 +49,14 @@ export class CommunityInvitationsApi {
     return await http.put(this.#urls.invitations, payload);
   };
 
+  /**
+   * Send an invitation again: an open one is resent, an expired one becomes a
+   * new invitation with the same role.
+   */
+  resendInvite = async (invitation) => {
+    return await http.post(`${this.#urls.invitations}/${invitation.request.id}/resend`);
+  };
+
   updateRole = async (invitation, role) => {
     const memberSerialized = bulkMembersSerializer([invitation]);
     const payload = { members: memberSerialized, role: role };

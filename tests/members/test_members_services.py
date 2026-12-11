@@ -5,6 +5,8 @@
 
 """Test community member service."""
 
+from datetime import timedelta
+
 import pytest
 from invenio_access.permissions import system_identity
 from invenio_accounts.proxies import current_datastore
@@ -636,6 +638,130 @@ def test_invite_actions_permissions(
             invite_request_id,
             "cancel",
         )
+
+
+#
+# Resend invitations
+#
+def test_resend_open_invitation(
+    member_service, requests_service, community, owner, invite_request_id, db
+):
+    """An open invitation is resent: same request, new expiry date."""
+    request = Request.get_record(invite_request_id)
+    request.expires_at = request.expires_at - timedelta(days=20)
+    request.commit()
+    db.session.commit()
+    old_expiry = request.expires_at
+
+    request_id = member_service.resend_invitation(
+        owner.identity, community._record.id, invite_request_id
+    )
+
+    assert request_id == str(invite_request_id)
+    request = Request.get_record(invite_request_id)
+    assert request.status == "submitted"
+    assert request.expires_at > old_expiry
+
+
+def test_resend_expired_invitation(
+    member_service,
+    requests_service,
+    community,
+    owner,
+    invite_user,
+    invite_request_id,
+    db,
+    clean_index,
+):
+    """An expired invitation is followed by a new one, with the same role."""
+    requests_service.execute_action(system_identity, invite_request_id, "expire")
+
+    request_id = member_service.resend_invitation(
+        owner.identity, community._record.id, invite_request_id
+    )
+
+    assert request_id != str(invite_request_id)
+    assert Request.get_record(invite_request_id).status == "expired"
+    assert Request.get_record(request_id).status == "submitted"
+    member = Member.get_member_by_request(request_id)
+    assert str(member.user_id) == str(invite_user.id)
+    assert member.role == "reader"
+    assert member.active is False
+
+    # the new invitation can be accepted
+    requests_service.execute_action(invite_user.identity, request_id, "accept")
+    assert Member.get_member_by_request(request_id).active is True
+
+
+@pytest.mark.parametrize("action", ["decline", "cancel"])
+def test_resend_closed_invitation_denied(
+    member_service,
+    requests_service,
+    community,
+    owner,
+    invite_request_id,
+    db,
+    action,
+):
+    """Declined or cancelled invitations are not sent again."""
+    requests_service.execute_action(system_identity, invite_request_id, action)
+    pytest.raises(
+        ValidationError,
+        member_service.resend_invitation,
+        owner.identity,
+        community._record.id,
+        invite_request_id,
+    )
+
+
+def test_resend_invitation_of_another_community_denied(
+    member_service,
+    community_service,
+    community,
+    owner,
+    invite_request_id,
+    minimal_community,
+    db,
+):
+    """The invitation must be one to the given community."""
+    minimal_community["slug"] = "another-community"
+    other = community_service.create(owner.identity, minimal_community)
+    pytest.raises(
+        ValidationError,
+        member_service.resend_invitation,
+        owner.identity,
+        other.id,
+        invite_request_id,
+    )
+
+
+@pytest.mark.parametrize("status", ["open", "expired"])
+def test_resend_invitation_permissions(
+    member_service,
+    requests_service,
+    community,
+    members,
+    any_user,
+    invite_user,
+    invite_request_id,
+    db,
+    status,
+):
+    """Only those who may invite with that role may send it again."""
+    if status == "expired":
+        requests_service.execute_action(system_identity, invite_request_id, "expire")
+    for user in [any_user, members["curator"], members["reader"], invite_user]:
+        pytest.raises(
+            PermissionDeniedError,
+            member_service.resend_invitation,
+            user.identity,
+            community._record.id,
+            invite_request_id,
+        )
+    # a manager may invite readers
+    member_service.resend_invitation(
+        members["manager"].identity, community._record.id, invite_request_id
+    )
 
 
 #

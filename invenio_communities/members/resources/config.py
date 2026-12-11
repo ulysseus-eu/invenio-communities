@@ -26,6 +26,7 @@ class MemberResourceConfig(RecordResourceConfig):
         "members": "/communities/<pid_value>/members",
         "publicmembers": "/communities/<pid_value>/members/public",
         "invitations": "/communities/<pid_value>/invitations",
+        "invitation_resend": "/communities/<pid_value>/invitations/<request_id>/resend",
         "membership_requests": "/communities/<pid_value>/membership-requests",
         "members-persons": "/persons/<pid_value>/members",
         "publicmembers-persons": "/persons/<pid_value>/members/public",
@@ -39,6 +40,7 @@ class MemberResourceConfig(RecordResourceConfig):
     request_view_args = {
         "pid_value": ma.fields.UUID(),
         "member_id": ma.fields.Str(),
+        "request_id": ma.fields.UUID(),
     }
 
     error_handlers = {

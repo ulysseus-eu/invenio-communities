@@ -14,6 +14,7 @@ import { Container, Grid, Item, Table } from "semantic-ui-react";
 
 import { InvitationsContext } from "../../api/invitations/InvitationsContextProvider";
 import { RoleDropdown } from "../components/dropdowns";
+import { ResendInvitationButton } from "./request_actions/ResendInvitationButton";
 import { buildRequestFromMember, formattedTime } from "../utils";
 
 export class InvitationResultItem extends Component {
@@ -90,6 +91,15 @@ export class InvitationResultItem extends Component {
         </Table.Cell>
         <Table.Cell>
           <Container fluid textAlign="right">
+            {invitation.permissions.can_resend && (
+              <ResendInvitationButton
+                invitation={invitation}
+                action={invitationsApi.resendInvite}
+                successCallback={() => {
+                  window.location.reload();
+                }}
+              />
+            )}
             <RequestActionController
               request={request}
               actionSuccessCallback={() => {

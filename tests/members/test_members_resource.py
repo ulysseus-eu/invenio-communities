@@ -8,6 +8,8 @@ import pytest
 from invenio_access.permissions import system_identity
 from invenio_requests.records.api import RequestEvent
 
+from invenio_communities.members.records.api import Member
+
 
 #
 # Fixtures
@@ -146,6 +148,34 @@ def test_invite_duplicate(
     )
     assert 400 == r.status_code
     assert r.json["message"] is not None
+
+
+def test_resend_invitation(
+    client, headers, community_id, owner, new_user_data, db, clean_index
+):
+    """Test the resend invitation REST API."""
+    client = owner.login(client)
+    r = client.post(
+        f"/communities/{community_id}/invitations", headers=headers, json=new_user_data
+    )
+    assert r.status_code == 204
+    Member.index.refresh()
+    r = client.get(f"/communities/{community_id}/invitations", headers=headers)
+    hit = next(
+        h
+        for h in r.json["hits"]["hits"]
+        if h["request"]["status"] == "submitted"
+        and h["member"]["id"] == new_user_data["members"][0]["id"]
+    )
+    assert hit["permissions"]["can_resend"] is True
+    request_id = hit["request"]["id"]
+
+    r = client.post(
+        f"/communities/{community_id}/invitations/{request_id}/resend",
+        headers=headers,
+    )
+    assert r.status_code == 200
+    assert r.json["id"] == request_id
 
 
 #

@@ -141,6 +141,34 @@ def test_community_invitation_submit_notification(
         inv = res["hits"]["hits"][1]
 
 
+def test_community_invitation_resend_notification(
+    app,
+    clean_index,
+    community,
+    db,
+    mail_ext,
+    member_service,
+    new_user,
+    owner,
+):
+    """Resending an open invitation notifies the invited user again."""
+    data = {
+        "members": [{"type": "user", "id": str(new_user.id)}],
+        "role": "reader",
+    }
+    member_service.invite(owner.identity, community.id, data)
+    res = member_service.search_invitations(owner.identity, community.id).to_dict()
+    request_id = res["hits"]["hits"][0]["request"]["id"]
+
+    with mail_ext.record_messages() as outbox:
+        member_service.resend_invitation(owner.identity, community.id, request_id)
+        assert len(outbox) == 1
+        assert new_user.email in outbox[0].send_to
+        html = outbox[0].html
+        assert f"/me/requests/{request_id}" in html
+        assert "You have been invited to join" in html
+
+
 def test_community_invitation_accept_notification(
     app,
     clean_index,
