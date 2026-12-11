@@ -71,6 +71,11 @@ export const CommunityItemMobile = ({
                   </p>
                 )}
               </Header>
+              {group?.acronym && (
+                <p className="text size small mt-5 mb-0">
+                  <strong>{group.acronym}</strong>
+                </p>
+              )}
             </div>
           </div>
         </Grid.Column>
@@ -177,7 +182,11 @@ export const CommunityItemMobile = ({
 CommunityItemMobile.propTypes = {
   fallbackLogo: PropTypes.string,
   university: PropTypes.string,
-  group: PropTypes.shape({ type: PropTypes.string, cluster: PropTypes.string }),
+  group: PropTypes.shape({
+    acronym: PropTypes.string,
+    type: PropTypes.string,
+    cluster: PropTypes.string,
+  }),
   hideType: PropTypes.bool,
   result: PropTypes.object.isRequired,
   index: PropTypes.string,

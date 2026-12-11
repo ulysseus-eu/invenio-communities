@@ -63,6 +63,11 @@ export const CommunityItemComputer = ({ result, fallbackLogo, university, group,
                 </p>
               )}
             </Header>
+            {group?.acronym && (
+              <p className="text size small mt-5 mb-0">
+                <strong>{group.acronym}</strong>
+              </p>
+            )}
             {result.metadata.description && (
               <p className="truncate-lines-1 text size small text-muted mt-5">
                 {result.metadata.description}
@@ -164,7 +169,11 @@ export const CommunityItemComputer = ({ result, fallbackLogo, university, group,
 CommunityItemComputer.propTypes = {
   fallbackLogo: PropTypes.string,
   university: PropTypes.string,
-  group: PropTypes.shape({ type: PropTypes.string, cluster: PropTypes.string }),
+  group: PropTypes.shape({
+    acronym: PropTypes.string,
+    type: PropTypes.string,
+    cluster: PropTypes.string,
+  }),
   hideType: PropTypes.bool,
   result: PropTypes.object.isRequired,
 };

@@ -59,14 +59,18 @@ export function CommunityItem({ result }) {
     result.metadata?.type?.id === "person"
       ? INSTITUTIONS[result.user_profile?.profile?.university]
       : undefined;
-  // Ulysseus: an R&I group shows its type and thematic cluster (custom fields)
+  // Ulysseus: an R&I group shows its acronym (unless its title already holds it), type
+  // and thematic cluster (custom fields)
   let group;
   if (result.metadata?.type?.id === CommunityType.rAndIGroup) {
     const fields = result.custom_fields || {};
     const labels = rAndIGroupLabels();
     const cluster = fields["ulysseus:rig_cluster"];
     const type = fields["ulysseus:rig_type"];
+    const acronym = (fields["ulysseus:rig_acronym"] || "").trim();
+    const title = (result.metadata?.title || "").toLowerCase();
     group = {
+      acronym: acronym && !title.includes(acronym.toLowerCase()) ? acronym : undefined,
       cluster: cluster ? labels.clusters?.[cluster] || cluster : undefined,
       type: type ? labels.types?.[type] || type : undefined,
     };
